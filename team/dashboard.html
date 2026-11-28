@@ -6682,7 +6682,11 @@ const QA_ITEMS = [
   { l:"اجتماع", ic:"meetings", ok:()=>panelAvailable("meetings"), go:()=>showPanel("meetings") },
   { l:"فكرة", ic:"ideas", ok:()=>panelAvailable("ideas"), go:()=>showPanel("ideas") },
 ];
-function qaClose(){ const m=$("#qaMenu"); if(m){ m.hidden=true; m.classList.remove("sheet"); } const s=$("#qaScrim"); if(s) s.remove(); }
+function qaClose(){
+  const m=$("#qaMenu");
+  if(m){ m.hidden=true; m.classList.remove("sheet"); if(m._home && m.parentNode!==m._home) m._home.appendChild(m); }
+  const s=$("#qaScrim"); if(s) s.remove();
+}
 function qaOpen(asSheet){
   const m=$("#qaMenu"); if(!m) return;
   if(!m.hidden){ qaClose(); return; }
@@ -6691,7 +6695,16 @@ function qaOpen(asSheet){
     items.map((x,i)=>`<button type="button" data-qa="${i}">${svgOf(NAV_ICON[x.ic]||QA_SVG[x.ic]||"",18)}<span>${esc(x.l)}</span></button>`).join("");
   m._items=items;
   m.classList.toggle("sheet", !!asSheet);
-  if(asSheet){ const s=document.createElement("div"); s.className="qascrim"; s.id="qaScrim"; s.addEventListener("click", qaClose); document.body.appendChild(s); }
+  if(asSheet){
+    const s=document.createElement("div"); s.className="qascrim"; s.id="qaScrim"; s.addEventListener("click", qaClose); document.body.appendChild(s);
+    /* The list lives inside the top bar, and the top bar's blur makes the browser
+       pin anything «fixed» inside it to the bar itself, not to the screen — so the
+       sheet rose out of the top of the phone with only its last line showing, under
+       the dark layer (28 Nov 2026). As a sheet it sits on the page itself, and
+       goes back to the bar when it closes. */
+    m._home=m._home||m.parentNode;
+    document.body.appendChild(m);
+  }
   m.hidden=false;
 }
 document.addEventListener("click", e=>{
