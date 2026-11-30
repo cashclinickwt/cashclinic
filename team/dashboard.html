@@ -1588,8 +1588,16 @@
         <div class="addf"><label>الجوال <span>(اختياري)</span></label><input id="asPhone" type="text" style="direction:ltr;text-align:left" placeholder="+9659xxxxxxx"></div>
         <div class="addf"><label id="asAmtLbl">المبلغ المدفوع</label><input id="asAmount" type="number" min="0" step="0.5"></div>
         <div class="addf" id="asDateF"><label>تاريخ البيع <span>(اختياري)</span></label><input id="asDate" type="date"></div>
-        <div class="addf" id="asExpF" hidden><label>مصاريف <span>(اختياري — تنخصم قبل الشركة)</span></label><input id="asExpense" type="number" min="0" step="0.5"></div>
+        <div class="addf" id="asExpF" hidden><label id="asExpLbl">مصاريف <span>(اختياري — تنخصم قبل الشركة)</span></label><input id="asExpense" type="number" min="0" step="0.5"></div>
+        <div class="addf" id="asTitleF" hidden style="grid-column:1/-1"><label>وصف العقد</label><input id="asTitle" type="text" maxlength="120" placeholder="مثال: ملحق ١: الإدارة التنفيذية"></div>
       </div>
+      <!-- عقد (30 Nov 2026): the split is typed in — full access only -->
+      <div id="asSplitBox" hidden style="margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px">
+        <div style="font-size:13px;font-weight:700;color:var(--auber)">تقسيم العقد <span style="font-weight:400;color:var(--muted)">— اكتب نسبة كل واحد من الصافي، والباقي يروح للشركة</span></div>
+        <div id="asSplit" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 14px;margin-top:10px"></div>
+        <div id="asSplitSum" style="font-size:13px;margin-top:10px;line-height:1.9"></div>
+      </div>
+      <p class="muted" id="asContractHint" hidden style="font-size:12.5px;margin:8px 0 0">العقد يتسجّل بحسابات الشركة. المصاريف (مثل ميزانية الإعلانات) تنخصم أول، وبعدها يتقسّم الباقي حسب النسب. نصيب كل واحد يبقى مستحق لين ينسجّل تحويله.</p>
       <p class="muted" id="asBudgetHint" hidden style="font-size:12.5px;margin:8px 0 0">رفع الميزانية يروح كامل للشركة ويتسجّل بهذا الشهر، ويطلع بملف العميل في «كل العملاء» — لازم رقمه أو إيميله.</p>
       <p class="muted" id="asTechHint" hidden style="font-size:12.5px;margin:8px 0 0">خدمات تقنية: اكتب المبلغ اللي دفعه العميل. تطلع بملف العميل في «كل العملاء» — لازم رقمه أو إيميله.</p>
       <div class="addf" style="margin-top:12px"><label>ملاحظة <span>(اختياري)</span></label><input id="asNote" type="text" placeholder="مثال: بيع عبر واتساب"></div>
@@ -6466,6 +6474,7 @@ document.querySelectorAll('#dashTabs button[data-tab]').forEach(b=>b.addEventLis
    so moving between them is instant. Every action goes through the same
    showPanel()/load functions the sections already use. */
 const QA_SVG = {
+  cost: '<path d="M6 3.5h12v17l-3-1.8-3 1.8-3-1.8-3 1.8z"/><path d="M9 8.5h6M9 12.5h6"/>',
   gift: '<path d="M3.5 10h17v10.5h-17zM2.5 6.5h19V10h-19zM12 6.5v14"/><path d="M12 6.5C10.5 3 7 3 7 5s2.5 1.5 5 1.5c2.5 0 5 .5 5-1.5s-3.5-2-5 1.5"/>',
 };
 const svgOf = (d, s) => `<svg viewBox="0 0 24 24" width="${s||19}" height="${s||19}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -6672,6 +6681,17 @@ document.addEventListener("click", e=>{
 /* ＋ جديد — on a phone the same list rises from the bottom */
 const QA_ITEMS = [
   { l:"عملية بيع", ic:"sales", ok:()=>panelAvailable("addsale"), go:()=>showPanel("addsale") },
+  /* تكلفة (30 Nov 2026): straight to the cost line in حسابات الشركة. The page above it
+     fills in after it opens and pushes the form down, so it is brought back
+     into view a few times — until the person starts typing somewhere. */
+  { l:"تكلفة على الشركة", ic:"cost", ok:()=>panelAvailable("books") && !!$("#bkVcLabel"),
+    go:()=>{ showPanel("books"); let n=0;
+      const aim=()=>{ const i=$("#bkVcLabel"); if(!i || !i.offsetParent) return;
+        const a=document.activeElement; if(n>1 && a && a!==i && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return stop();
+        i.scrollIntoView({behavior:n?"smooth":"auto",block:"center"}); if(a!==i) i.focus({preventScroll:true}); };
+      const t=setInterval(()=>{ n++; aim(); if(n>=8) stop(); }, 600);
+      function stop(){ clearInterval(t); }
+      setTimeout(aim, 150); } },
   { l:"موعد لعميل", ic:"bookings", ok:()=>panelAvailable("bookings") && !!$("#nasBox") && !$("#nasBox").hidden,
     go:()=>{ showPanel("bookings"); setTimeout(()=>{ const b=$("#nasBox"); if(b) b.scrollIntoView({behavior:"smooth",block:"start"}); const s=$("#nbPkg"); if(s) s.focus({preventScroll:true}); }, 120); } },
   { l:"قسيمة هدية", ic:"gift", ok:()=>panelAvailable("salesteam") && !!DATA && ["all","sales","service"].indexOf(DATA.role)!==-1,
@@ -7483,11 +7503,16 @@ function renderAddSale(){
      full access, as the old form was */
   const budget = DATA.role==="all" || DATA.role==="sales";
   /* خدمات تقنية (22 Oct 2026): the same people as رفع الميزانية */
-  const want = cat.length + (budget?2:0);
+  /* عقد (30 Nov 2026): full access, when the server has said who a split can name */
+  const people = DATA.role==="all" ? (DATA.contractPeople||[]) : [];
+  const want = cat.length + (budget?2:0) + (people.length?1:0);
   if(sel && sel.options.length!==want){
     sel.innerHTML=cat.map(c=>`<option value="${esc(c.key)}" data-price="${c.price}">${esc(c.name)} · ${fmt(c.price)} ${esc(c.currency)}</option>`).join("")
       + (budget?`<option value="budget" data-price="">رفع الميزانية · خدمة (اكتب المبلغ)</option>`:"")
-      + (budget?`<option value="tech" data-price="">خدمات تقنية (اكتب المبلغ)</option>`:"");
+      + (budget?`<option value="tech" data-price="">خدمات تقنية (اكتب المبلغ)</option>`:"")
+      + (people.length?`<option value="contract" data-price="">عقد (اكتب المبلغ والتقسيم)</option>`:"");
+    const sp=$("#asSplit");
+    if(sp) sp.innerHTML=people.map(p=>`<label style="display:flex;align-items:center;gap:6px;font-size:13px"><span style="flex:1">${esc(p.name)}</span><input type="number" min="0" max="100" step="1" inputmode="decimal" data-split="${esc(p.id)}" style="width:66px;border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;font-family:inherit;text-align:center"> %</label>`).join("");
     syncPrice();
   }
   /* the links already out: read once when the form first shows */
@@ -7498,8 +7523,8 @@ const ASO={ loaded:false, rows:[] };
 function asPayMode(){ const el=document.querySelector('input[name="asPay"]:checked'); return el?el.value:"paid"; }
 function syncPay(){
   const sel=$("#asProduct"); if(!sel) return;
-  const link=asPayMode()==="link", isB=sel.value==="budget"||sel.value==="tech";
-  const lbl=$("#asAmtLbl"); if(lbl) lbl.textContent=link?"المبلغ المطلوب":"المبلغ المدفوع";
+  const link=asPayMode()==="link", isB=sel.value==="budget"||sel.value==="tech"||sel.value==="contract";
+  const lbl=$("#asAmtLbl"); if(lbl) lbl.textContent=sel.value==="contract"?"مبلغ العقد":link?"المبلغ المطلوب":"المبلغ المدفوع";
   const df=$("#asDateF"); if(df) df.hidden=link;
   const dl=$("#asDeliverL"); if(dl) dl.hidden=link||isB;
   const btn=$("#asAdd"); if(btn && !btn.disabled) btn.textContent=link?"جهّز رابط الدفع":"أضف العملية";
@@ -7565,16 +7590,42 @@ function syncPrice(){
   /* prefill the list price, but leave it editable for a WhatsApp discount */
   if(o) amt.value=o.dataset.price;
   /* the service has no book to send and is always this month */
-  const isBudget = sel.value==="budget", isTech = sel.value==="tech", isB = isBudget||isTech;
+  const isBudget = sel.value==="budget", isTech = sel.value==="tech", isContract = sel.value==="contract", isB = isBudget||isTech||isContract;
   /* the date stays for رفع الميزانية too — older ones go in their own month */
   ["#asDeliverL"].forEach(id=>{ const e=$(id); if(e) e.hidden=isB; });
-  const dl=$("#asDateF label"); if(dl) dl.innerHTML = isB ? 'التاريخ <span>(اختياري — للقديمة)</span>' : 'تاريخ البيع <span>(اختياري)</span>';
-  ["#asExpF","#asBudgetHint"].forEach(id=>{ const e=$(id); if(e) e.hidden=!isBudget; });
+  const dl=$("#asDateF label"); if(dl) dl.innerHTML = isContract ? 'تاريخ العقد <span>(اختياري — يحدد الشهر)</span>' : isB ? 'التاريخ <span>(اختياري — للقديمة)</span>' : 'تاريخ البيع <span>(اختياري)</span>';
+  const xf=$("#asExpF"); if(xf) xf.hidden=!(isBudget||isContract);
+  const xl=$("#asExpLbl"); if(xl) xl.innerHTML = isContract ? 'مصاريف <span>(اختياري — تنخصم قبل التقسيم، مثل الإعلانات)</span>' : 'مصاريف <span>(اختياري — تنخصم قبل الشركة)</span>';
+  const bh=$("#asBudgetHint"); if(bh) bh.hidden=!isBudget;
+  ["#asTitleF","#asSplitBox","#asContractHint"].forEach(id=>{ const e=$(id); if(e) e.hidden=!isContract; });
+  if(isContract) asSplitShow();
   const th=$("#asTechHint"); if(th) th.hidden=!isTech;
   if(isB){ amt.placeholder="المبلغ اللي دفعه"; amt.focus(); } else amt.placeholder="";
   syncPay();
 }
 $("#asProduct") && $("#asProduct").addEventListener("change", syncPrice);
+/* ---- عقد: what the typed split comes to, as it is typed (the server works it out again) ---- */
+function asSplitRead(){
+  const split={}; let sum=0;
+  document.querySelectorAll("#asSplit [data-split]").forEach(i=>{ const v=Math.round(Number(i.value)*100)/100; if(v>0){ split[i.dataset.split]=v; sum+=v; } });
+  const amount=Number($("#asAmount").value)||0, expense=Number($("#asExpense").value)||0;
+  const net=Math.round(Math.max(0,amount-expense)*1000)/1000;
+  const parts=[]; let given=0;
+  Object.keys(split).forEach(id=>{ const sh=Math.round(net*split[id]*10)/1000; given+=sh;
+    parts.push({ name:((DATA.contractPeople||[]).find(p=>p.id===id)||{}).name||id, pct:split[id], share:sh }); });
+  return { split, sum:Math.round(sum*100)/100, net, parts, company:Math.round((net-given)*1000)/1000 };
+}
+function asSplitText(r){
+  return r.parts.map(p=>`${p.name} ${fmt(p.share)} د.ك (${fmt(p.pct)}%)`).concat([`الشركة ${fmt(r.company)} د.ك (${fmt(Math.round((100-r.sum)*100)/100)}%)`]).join(" · ");
+}
+function asSplitShow(){
+  const el=$("#asSplitSum"); if(!el) return;
+  const r=asSplitRead();
+  if(r.sum>100){ el.style.color="#B02A37"; el.textContent=`مجموع النسب ${fmt(r.sum)}% — ما يصير أكثر من ١٠٠%.`; return; }
+  el.style.color="";
+  el.textContent = r.net>0 ? `الصافي ${fmt(r.net)} د.ك ← ${asSplitText(r)}` : "اكتب مبلغ العقد وتطلع لك الحسبة هني.";
+}
+["#asSplit","#asAmount","#asExpense"].forEach(id=>{ const e=$(id); if(e) e.addEventListener("input", ()=>{ if($("#asProduct").value==="contract") asSplitShow(); }); });
 
 $("#asAdd") && $("#asAdd").addEventListener("click", async ()=>{
   const name=$("#asName").value.trim(), email=$("#asEmail").value.trim();
@@ -7586,22 +7637,47 @@ $("#asAdd") && $("#asAdd").addEventListener("click", async ()=>{
     const fix=window.ccEmailSuggest?window.ccEmailSuggest(email):"";
     if(fix) return asMsg("تأكد من الإيميل، هل تقصد "+fix+"؟","err");
   }
+  const isContract=productKey==="contract", terms=isContract?asSplitRead():null, title=isContract?$("#asTitle").value.trim():"";
+  if(isContract){
+    if(title.length<2){ $("#asTitle").focus(); return asMsg("اكتب وصف العقد — مثال: ملحق ١: الإدارة التنفيذية","err"); }
+    if(!(Number($("#asAmount").value)>0)) return asMsg("اكتب مبلغ العقد","err");
+    if(terms.sum>100) return asMsg(`مجموع النسب ${fmt(terms.sum)}% — ما يصير أكثر من ١٠٠%`,"err");
+    if(!(terms.net>0)) return asMsg("المصاريف لازم تكون أقل من مبلغ العقد","err");
+  }
   if(asPayMode()==="link"){
     const amount=Number($("#asAmount").value), phone=$("#asPhone").value.trim();
     if(!(amount>0)) return asMsg("اكتب المبلغ المطلوب — رابط الدفع لازم له مبلغ","err");
     if(!phone && !email) return asMsg("اكتب رقم العميل أو إيميله — عشان نعرف منو دفع","err");
+    if(isContract && !confirm(`رابط دفع لعقد ${name} — ${title}\n${fmt(amount)} د.ك\n\nلما يدفع يتقسّم جذي:\n${asSplitText(terms)}\n\nتجهّز الرابط؟`)) return;
     const btn=$("#asAdd"); btn.disabled=true; btn.textContent="جارٍ تجهيز الرابط…";
     try{
       const r=await addManualSale({ productKey, name, email, phone, note:$("#asNote").value.trim(),
-                                    amount:$("#asAmount").value, expense:productKey==="budget"?($("#asExpense").value||0):0, payMethod:"link" });
+                                    amount:$("#asAmount").value, expense:(productKey==="budget"||isContract)?($("#asExpense").value||0):0, payMethod:"link",
+                                    ...(isContract?{ title, split:terms.split }:{}) });
       const d=r.data||{};
       if(!d.payPath) throw new Error("ما طلع الرابط — حدّث الصفحة وجرّب مرة ثانية");
       showPayLink({ payPath:d.payPath, name, phone, product:d.product, amount:d.amount });
       asMsg("جهز رابط الدفع ✅ أرسله للعميل — العملية تتسجل أول ما يدفع.","ok");
       ["#asName","#asEmail","#asPhone","#asNote","#asExpense"].forEach(id=>{ $(id).value=""; });
+      if(isContract) asContractClear();
       loadOffers();
     }catch(e){ asMsg((e&&e.message)||"تعذّر تجهيز الرابط","err"); }
     finally{ btn.disabled=false; syncPay(); }
+    return;
+  }
+  if(isContract){
+    const amount=Number($("#asAmount").value), soldOn=$("#asDate").value||"";
+    if(soldOn && soldOn > new Date(Date.now()+3*3600e3).toISOString().slice(0,10)) return asMsg("التاريخ ما يصير يكون بالمستقبل","err");
+    if(!confirm(`عقد ${name} — ${title}\n${fmt(amount)} د.ك${terms.net!==amount?` (الصافي ${fmt(terms.net)} بعد المصاريف)`:""}\n\n${asSplitText(terms)}\n\nتضيفه لحسابات الشركة${soldOn?" بشهر "+soldOn.slice(0,7):" بهذا الشهر"}؟`)) return;
+    const btn=$("#asAdd"); btn.disabled=true; const t=btn.textContent; btn.textContent="جارٍ الإضافة…";
+    try{
+      const r=await addManualSale({ productKey, name, email, phone:$("#asPhone").value.trim(), note:$("#asNote").value.trim(),
+                                    title, amount:$("#asAmount").value, expense:$("#asExpense").value||0, split:terms.split, soldOn });
+      asMsg(`انضاف العقد لحسابات الشركة بشهر ${(r.data||{}).month||""} ✅ ${asSplitText(terms)}`,"ok");
+      ["#asName","#asEmail","#asPhone","#asNote","#asAmount","#asExpense","#asDate"].forEach(id=>{ $(id).value=""; });
+      asContractClear();
+    }catch(e){ asMsg((e&&e.message)||"تعذّر إضافة العقد","err"); }
+    finally{ btn.disabled=false; btn.textContent=t; }
     return;
   }
   if(productKey==="budget"||productKey==="tech"){
@@ -7642,6 +7718,12 @@ $("#asAdd") && $("#asAdd").addEventListener("click", async ()=>{
   }catch(e){ asMsg((e&&e.message)||"تعذّر إضافة العملية","err"); }
   finally{ btn.disabled=false; btn.textContent=t; }
 });
+
+function asContractClear(){
+  const t=$("#asTitle"); if(t) t.value="";
+  document.querySelectorAll("#asSplit [data-split]").forEach(i=>{ i.value=""; });
+  asSplitShow();
+}
 
 /* ================= ORDER REPAIR (book buyers) ================= */
 function fixMsg(m, ok){
