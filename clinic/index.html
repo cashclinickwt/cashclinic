@@ -334,7 +334,23 @@ function appCard(a){
       ${AS?"":btn("../quiz/mutaba.html","اعرف أكثر واشترك")}</div>`;
 }
 /* tools that come with a package — «تأسيس المشروع» for باقة المؤسس */
-function toolCards(T){ return planCard((T||{}).ramadan)+muassisCard((T||{}).muassis); }
+function toolCards(T){ return goldCard((T||{}).dhahabi)+planCard((T||{}).ramadan)+muassisCard((T||{}).muassis); }
+/* «ذهبي» (3 Dec 2026) — bought or opened with a gift code; open while its month is paid, locked after, record kept */
+function goldCard(t){
+  if(!t || !t.until) return "";
+  const qs=AS?"?as="+encodeURIComponent(AS):"";
+  const btn=(href,txt)=>`<a class="ck-btn" href="${href}" style="display:block;box-sizing:border-box;text-align:center;margin-top:12px;text-decoration:none;color:var(--cc-cream,#FFE6BB)">${txt}</a>`;
+  if(t.staff) return `<div class="ck-item"><div class="t">🪙 ذهبي <span class="ck-tag up">مفتوح</span></div>
+      <div class="m">مفتوح لفريق كاش كلينك بدون اشتراك.</div>${btn("dhahabi.html"+qs,"افتح ذهبي")}</div>`;
+  if(t.open) return `<div class="ck-item"><div class="t">🪙 ذهبي <span class="ck-tag up">مفتوح</span></div>
+      <div class="m">سجل ذهبك قطعة قطعة، قيمته اليوم، والرابح والخسران — ينحفظ بحسابك.</div>
+      ${expLine(t,true)}
+      ${btn("dhahabi.html"+qs,"افتح ذهبي")}</div>`;
+  return `<div class="ck-item"><div class="t">🪙 ذهبي <span class="ck-tag done">منتهي</span></div>
+      ${expLine(t,false)}
+      <div class="m">${AS?"سجله محفوظ.":"سجل ذهبك محفوظ، جدّد ويرجع لك مثل ما خليته."}</div>
+      ${btn("dhahabi.html"+(AS?qs:"?renew=1"),AS?"شوف سجله":"جدّد الاشتراك")}</div>`;
+}
 /* «خطة ضغوطات رمضان» — bought, open while its month is paid; locked after, data kept */
 /* a system that runs out shows its end date plainly — the full date, and
    how many days are left (10 Nov 2026) */
@@ -471,6 +487,9 @@ onAuthStateChanged(auth, async (u)=>{
   if(!u){ show("vAuth"); return; }
   if(AS) return loadAs();
   if(!u.emailVerified){ $("#vEmail").textContent=u.email; show("vVerify"); return; }
+  /* she opened a gift link, was sent here to sign in, and now has: back to «ذهبي», which opens the gift.
+     Once in a visit, so a gift that cannot be opened right now never traps her between the two pages. */
+  try{ if(localStorage.getItem("cc_gift_code") && !sessionStorage.getItem("cc_gift_sent")){ sessionStorage.setItem("cc_gift_sent","1"); location.replace("dhahabi.html"); return; } }catch(e){}
   load();
 });
 </script>

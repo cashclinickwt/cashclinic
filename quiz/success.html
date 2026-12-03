@@ -88,12 +88,13 @@ function ok(){
   }
   if(orderKind==="digital"){
     /* متابعة كاش (tool "app") or خطة رمضان — each says what it is (12 Nov 2026) */
-    const isApp=orderTool==="app";
-    card.innerHTML=L+`<div class="ic ok">✓</div><h1>تم الدفع بنجاح ${isApp?"📊":"🌙"}</h1>
-  <p><span class="mail">${productName}</span> انفتحت لك الحين في <b>عيادتي</b>${isApp?" بكل صفحاتها":""}.</p>
-  <p>ادخل بنفس الإيميل اللي دفعت فيه، وإذا ما عندك حساب سوّ واحد فيه وبتلقى ${isApp?"متابعة كاش":"الخطة"} جاهزة. وكل اللي تكتبه ينحفظ بحسابك.</p>
+    const isApp=orderTool==="app", isGold=orderTool==="dhahabi";   /* «ذهبي» (3 Dec 2026): its own words, and «انفتح» */
+    card.innerHTML=L+`<div class="ic ok">✓</div><h1>تم الدفع بنجاح ${isApp?"📊":isGold?"🪙":"🌙"}</h1>
+  <p><span class="mail">${productName}</span> ${isGold?"انفتح":"انفتحت"} لك الحين في <b>عيادتي</b>${isApp?" بكل صفحاتها":""}.</p>
+  <p>ادخل بنفس الإيميل اللي دفعت فيه، وإذا ما عندك حساب سوّ واحد فيه وبتلقى ${isApp?"متابعة كاش":isGold?"ذهبي":"الخطة"} ${isGold?"جاهز":"جاهزة"}. وكل اللي تكتبه ينحفظ بحسابك.</p>
+  ${isGold?`<p>أول شهر مشمول، وبعدها تكمل بـ 3 د.ك بالشهر إذا اشتركت 4 أشهر أو 5 د.ك شهر بشهر — وبنذكرك قبل لا يخلص.</p>`:""}
   ${isApp?`<p>أول شهر مشمول، وبعدها تكمل بـ 7 د.ك بالشهر أو 15 د.ك لثلاث شهور — وبنذكرك قبل لا يخلص.</p>`:""}
-  <p style="margin-top:18px"><a href="../clinic/${isApp?"app":(orderTool||"ramadan")}.html" style="display:inline-block;background:#2F1748;color:#fff;text-decoration:none;border-radius:999px;padding:12px 26px;font-weight:600">${isApp?"افتح متابعة كاش":"افتح الخطة في عيادتي"}</a></p>
+  <p style="margin-top:18px"><a href="../clinic/${isApp?"app":(orderTool||"ramadan")}.html" style="display:inline-block;background:#2F1748;color:#fff;text-decoration:none;border-radius:999px;padding:12px 26px;font-weight:600">${isApp?"افتح متابعة كاش":isGold?"افتح ذهبي في عيادتي":"افتح الخطة في عيادتي"}</a></p>
   <div class="wa">أي مساعدة؟ <a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener">راسلنا واتساب</a></div>`;
     return;
   }
