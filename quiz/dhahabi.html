@@ -246,6 +246,18 @@
 </style>
 </head>
 <body>
+<style>
+  /* the gift-code box under the hero buttons */
+  .gift{margin-top:18px;max-width:440px;display:grid;gap:8px;scroll-margin-top:90px}
+  .gift label{font-weight:600;color:var(--main);font-size:15px}
+  .gift .row{display:flex;gap:8px;flex-wrap:wrap}
+  .gift input{flex:1 1 180px;min-width:0;border:1.5px solid var(--line);border-radius:999px;background:#fff;padding:12px 18px;font:500 16px/1.4 inherit;font-family:inherit;color:var(--ink);letter-spacing:.04em;text-align:center}
+  .gift input:focus{outline:0;border-color:var(--main);box-shadow:0 0 0 3px rgba(47,23,72,.12)}
+  .gift button{flex:none;border:0;border-radius:999px;background:var(--gold);color:var(--main);padding:12px 22px;font:700 15.5px/1.4 inherit;font-family:inherit;cursor:pointer}
+  .gift small{color:var(--sub);font-size:13.5px;line-height:1.7}
+  .gift small.err{color:var(--wine);font-weight:600}
+  @media (max-width:900px){ .gift{margin-inline:auto;text-align:center} .gift .row{justify-content:center} }
+</style>
 
 <div class="top">
   <img class="deco d1" src="img/tangle-gold.png" alt="">
@@ -265,6 +277,12 @@
         <p class="lead">سجل تفاعلي لذهبكم: تكتبون كل قطعة بوزنها وعيارها وشكثر دفعتوا فيها، و«ذهبي» يحسب قيمتها بسعر السوق اليوم، ويبين لكم الرابح والخسران، وشكثر راحت مصنعية، ويحسبها معاكم قبل لا تشترون ذهب جديد.</p>
         <div class="bens"><div class="ben"><span class="bi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M16 16l2 2 4-4"/></svg></span><span>تسجلون ذهبكم <br>قطعة قطعة</span></div><div class="ben"><span class="bi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span>تشوفون قيمته <br>بسعر اليوم</span></div><div class="ben"><span class="bi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7M8.5 12h1.5M12 12h1.5M15.5 12h0M8.5 16h1.5M12 16h1.5M15.5 16h0"/></svg></span><span>تحسبونها قبل <br>لا تشترون</span></div></div>
         <div class="heroBtns"><a class="b1 cta-link"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg>اشتروا ذهبي · 15 د.ك</a><a class="b2" href="#demo">جرّبوه ببلاش ↓</a></div>
+        <!-- a gift code (4 Dec 2026): typed here, it is carried to «ذهبي» in عيادتي, which asks her to sign in and opens the gift -->
+        <form class="gift" id="gift" novalidate>
+          <label for="giftIn">عندكم كود هدية؟</label>
+          <div class="row"><input id="giftIn" placeholder="اكتبوا الكود هني" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr"><button type="submit">فعّلوا الكود</button></div>
+          <small id="giftMsg">الكود يفتح لكم «ذهبي» في عيادتي. بتدخلون بإيميلكم، وإذا ما عندكم حساب تسوون واحد.</small>
+        </form>
       </div>
       <div class="art">
         <div class="phone" aria-label="ذهبي على الجوال">
@@ -324,6 +342,7 @@
     <div class="ctaRow">
       <a class="cta cta-link"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg>احصلوا على ذهبي الحين</a>
       <div class="price">السعر: <b>15 د.ك</b> · أول شهر مشمول · ينفتح بعيادتكم فوراً</div>
+      <div class="ask">عندكم كود هدية؟ <a href="#gift">اكتبوه هني</a></div>
       <div class="ask">عندكم سؤال قبل الشراء؟ <a href="https://wa.me/96522260820?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%B9%D9%86%D8%AF%D9%8A%20%D8%B3%D8%A4%D8%A7%D9%84%20%D8%B9%D9%86%20%D8%B0%D9%87%D8%A8%D9%8A" target="_blank" rel="noopener">راسلونا واتساب 22260820</a></div>
     </div>
   </div>
@@ -409,6 +428,13 @@
   const _q = new URLSearchParams(location.search);
   _q.set('product','dhahabi');
   document.querySelectorAll('.cta-link').forEach(a=>{ a.setAttribute('href','checkout.html?'+_q.toString()); });
+  /* a gift code typed here goes to «ذهبي» in عيادتي, which signs her in and opens it. Nothing is checked on this page. */
+  document.getElementById('gift').addEventListener('submit',e=>{
+    e.preventDefault();
+    const code=(document.getElementById('giftIn').value||'').toUpperCase().replace(/\s+/g,''), msg=document.getElementById('giftMsg');
+    if(!code){ msg.textContent='اكتبوا الكود أول'; msg.className='err'; document.getElementById('giftIn').focus(); return; }
+    location.href='../clinic/dhahabi.html?code='+encodeURIComponent(code);
+  });
   document.querySelectorAll('.fan img').forEach(im=>im.addEventListener('click',()=>{
     const d=document.createElement('div'); d.className='lb'; d.innerHTML='<img alt="">'; d.firstChild.src=im.src;
     d.addEventListener('click',()=>d.remove()); document.body.appendChild(d);
