@@ -8855,7 +8855,7 @@ function bkCard(b){
         <button data-note="${esc(b.id)}">أضف ملاحظة</button>
         ${bkIsMonthly(b)&&mayEdit()?`<button data-sub="${esc(b.id)}">${b.subStart?"عدّل تاريخ البداية":"حدّد تاريخ البداية"}</button>`:""}
         ${mayEdit()?`<button data-edit="${esc(b.id)}">تعديل</button>`:""}
-        ${mayEdit()&&!isCons()&&bkNeedsSecond(b)?`<button data-second="${esc(b.id)}">أضف الجلسة الثانية</button>`:""}
+        ${mayEdit()&&!isCons()&&bkNeedsSecond(b)?`<button data-second="${esc(b.id)}">${Number(b.sessionIndex||0)!==0?"أضف الجلسة الباقية":"أضف الجلسة الثانية"}</button>`:""}
         ${mayEdit()?`<button class="no" data-cx="${esc(b.id)}">ألغِ الموعد</button>`:""}
       </div>`:""}
     </div>`;
@@ -8905,11 +8905,16 @@ function bkNeedsSecond(b){
   if(b.status==="cancelled") return false;
   const pkg=nbAll().find(p=>p.key===b.packageId);
   if(!pkg || (pkg.sessions||[]).length<2) return false;
-  if(Number(b.sessionIndex||0)!==0) return false;
+  /* 7 Dec 2026: a booking moved here from another package can sit on the
+     later session and still be the one carrying the price — then it is the
+     FIRST session that is missing */
+  const mine=Number(b.sessionIndex||0);
+  if(mine!==0 && !b.carriesPrice) return false;
+  const other=mine===0?1:0;
   /* already booked? match on the client, since it is a separate order */
   const key=(b.email||"").toLowerCase();
   return !(DATA.bookings.list||[]).some(x=>
-    x.id!==b.id && x.packageId===b.packageId && Number(x.sessionIndex||0)===1 &&
+    x.id!==b.id && x.packageId===b.packageId && Number(x.sessionIndex||0)===other &&
     x.status!=="cancelled" && (x.email||"").toLowerCase()===key);
 }
 
@@ -8917,8 +8922,12 @@ function bkNeedsSecond(b){
 function bkAddSecond(b){
   const pkg=nbAll().find(p=>p.key===b.packageId); if(!pkg) return;
   showPanel("bookings");
+  const first=Number(b.sessionIndex||0)!==0;      // the price is on a later session: book the first
   $("#nbPkg").value=b.packageId; nbSyncPkg();
-  $("#nbSession").value="1";     nbSyncSession();
+  $("#nbSession").value=first?"0":"1"; nbSyncSession();
+  if(first){ /* already covered, like any other second booking of one package */
+    $("#nbAmount").value=0;
+    const r=document.querySelector('input[name="nbPay"][value="cash"]'); if(r) r.checked=true; nbHint(); }
   $("#nbName").value=b.name||"";
   $("#nbEmail").value=b.email||"";
   $("#nbPhone").value=b.phone||"";
@@ -8926,7 +8935,7 @@ function bkAddSecond(b){
   $("#nbNotes").value="";
   $("#nbDate").value=""; $("#nbTime").value="";
   $("#nasBox").scrollIntoView({behavior:"smooth",block:"center"});
-  nbMsg(`جهّزنا الجلسة الثانية لـ ${b.name||"العميل"} .. حدد التاريخ والوقت.`,"ok");
+  nbMsg(`جهّزنا ${first?"الجلسة الباقية":"الجلسة الثانية"} لـ ${b.name||"العميل"} .. حدد التاريخ والوقت.`,"ok");
   setTimeout(()=>$("#nbDate").focus(),500);
 }
 
@@ -8943,6 +8952,60 @@ function consultFill(sel, keep, keepName){
   if(keep) sel.value=keep;
 }
 
+/* ---- the package of a booking (7 Dec 2026) ----
+   The list is the one «حجز جديد» offers. A booking whose package is not on it
+   keeps its own as the first line, so opening the dialog never moves it. */
+let BE_ROW=null;
+function bePkgNow(){ return nbAll().find(p=>p.key===$("#bePkg").value)||null; }
+/* does this booking carry the package's price, or is it an already-covered session */
+function beCarries(b){ return (Number(b.sessionIndex||0)===0 || !!b.carriesPrice) && Number(b.amount)>0; }
+function bePkgFill(b){
+  BE_ROW=b;
+  const all=nbAll().filter(p=>!p.retired || p.key===b.packageId);
+  const has=all.some(p=>p.key===b.packageId);
+  $("#bePkg").innerHTML=(has?"":`<option value="">${esc(b.packageName||"بدون باقة")}</option>`)
+    +all.map(p=>`<option value="${esc(p.key)}">${esc(p.name)}</option>`).join("");
+  $("#bePkg").value=has?b.packageId:"";
+  beSessFill(Number(b.sessionIndex||0));
+  bePkgHint();
+}
+function beSessFill(want){
+  const p=bePkgNow(), ss=(p&&p.sessions)||[], sel=$("#beSess");
+  sel.innerHTML = ss.length
+    ? ss.map((x,i)=>`<option value="${i}">الجلسة ${i+1} · ${esc(x.label)}${x.consultantName?" · "+esc(String(x.consultantName).split(" ")[0]):""}</option>`).join("")
+    : `<option value="">${esc((BE_ROW&&BE_ROW.sessionLabel)||"—")}</option>`;
+  sel.disabled = ss.length<2;
+  if(ss.length) sel.value=String(Math.min(Math.max(0,Number(want)||0),ss.length-1));
+}
+/* did the form move the package, or the session inside it */
+function bePkgMoved(){ const b=BE_ROW||{}, v=$("#bePkg").value; return !!v && v!==(b.packageId||""); }
+function beSessMoved(){ const b=BE_ROW||{}, v=$("#beSess").value; return v!=="" && !$("#beSess").disabled && Number(v)!==Number(b.sessionIndex||0); }
+/* a new package: the session that belongs to whoever holds this hour, and the
+   new price in the box when this booking is the one that carries it */
+function bePkgPicked(){
+  const p=bePkgNow(), b=BE_ROW||{};
+  if(!p){ beSessFill(0); bePkgHint(); return; }
+  if(p.key===b.packageId){ beSessFill(Number(b.sessionIndex||0)); if(seesMoney()) $("#beAmount").value=b.amount||0; bePkgHint(); return; }
+  const who=$("#beConsultant").value;
+  const i=(p.sessions||[]).findIndex(x=>x.consultantId===who || (x.choices||[]).indexOf(who)!==-1);
+  beSessFill(i===-1 ? Number(b.sessionIndex||0) : i);
+  if(seesMoney() && beCarries(b) && !p.priceTyped){
+    const online=$("#beMode").value==="online" && Number(p.amountOnline)>0;
+    $("#beAmount").value = online ? Number(p.amountOnline) : Number(p.amount);
+  }
+  bePkgHint();
+}
+function bePkgHint(){
+  const el=$("#bePkgHint"); if(!el) return;
+  const p=bePkgNow(), b=BE_ROW||{};
+  if(!p || !(bePkgMoved() || beSessMoved())){ el.hidden=true; el.textContent=""; return; }
+  const s=(p.sessions||[])[Number($("#beSess").value||0)]||{};
+  el.hidden=false;
+  el.textContent = bePkgMoved()
+    ? `تتغيّر الباقة من «${b.packageName||"—"}» إلى «${p.name}»${s.label?" · "+s.label:""}. يتحدّث معها ملف العميل وعيادتي وحسابات الشركة${seesMoney()&&beCarries(b)?" — تأكد من المبلغ":""}.`
+    : `تتغيّر الجلسة إلى «${s.label||""}».`;
+}
+
 let BEID="", BE_REVIVE=false;
 function bkEditOpen(b){
   BEID=b.id;
@@ -8951,6 +9014,7 @@ function bkEditOpen(b){
   $("#bkEditSub").textContent=`${b.packageName||""}${b.sessionLabel?" · "+b.sessionLabel:""}`;
   consultFill($("#beConsultant"), b.consultantId||"", b.consultantName||"");
   $("#beMode").value=b.mode||"online";
+  bePkgFill(b);
   /* the stored time is UTC; the pickers work in Kuwait time */
   if(b.startIso){
     const d=new Date(Date.parse(b.startIso)+180*60000);
@@ -8969,8 +9033,12 @@ function bkEditOpen(b){
   $("#beMsg").className="addmsg"; $("#beMsg").textContent=reviving?"اختر الموعد الجديد واحفظ — يرجع الحجز للمواعيد":"";
   BE_REVIVE=reviving;
   /* a consultant changes when and how — the rest is the desk's */
-  ["beConsultant","beName","beEmail","bePhone","beAmount","bePay","bePaid"].forEach(id=>{
+  ["bePkg","beSess","beConsultant","beName","beEmail","bePhone","beAmount","bePay","bePaid"].forEach(id=>{
     const el=$("#"+id); if(!el) return; const w=el.closest(".addf")||el.closest("label")||el; w.hidden=isCons(); });
+  /* 7 Dec 2026: a login that is not shown money is sent every amount as 0 —
+     the box showed that 0 and saving sent it back over what the client paid.
+     No box for her, and nothing sent (the server ignores it from her too). */
+  { const w=$("#beAmount").closest(".addf"); if(w) w.hidden = isCons() || !seesMoney(); }
   document.getElementById("bkEditOvl").classList.add("on");
 }
 function bkEditClose(){ document.getElementById("bkEditOvl").classList.remove("on"); }
@@ -9003,6 +9071,8 @@ $("#vuSave") && $("#vuSave").addEventListener("click", async ()=>{
   }finally{ btn.disabled=false; btn.textContent=t; }
 });
 window.bkEditClose=bkEditClose;
+$("#bePkg") && $("#bePkg").addEventListener("change", bePkgPicked);
+$("#beSess") && $("#beSess").addEventListener("change", bePkgHint);
 
 $("#beSave") && $("#beSave").addEventListener("click", async ()=>{
   const name=$("#beName").value.trim(), email=$("#beEmail").value.trim();
@@ -9011,6 +9081,12 @@ $("#beSave") && $("#beSave").addEventListener("click", async ()=>{
     $("#beMsg").textContent="الإيميل غير صحيح"; $("#beMsg").className="addmsg err"; return; }
   const dt=$("#beDate").value, tm=$("#beTime").value;
   if(BE_REVIVE && !(dt&&tm)){ $("#beMsg").textContent="اختر التاريخ والوقت الجديد"; $("#beMsg").className="addmsg err"; return; }
+  /* a package is not changed by a slip of the hand */
+  const pkMoved=!isCons() && bePkgMoved(), ssMoved=!isCons() && (pkMoved || beSessMoved());
+  if(pkMoved){
+    const p=bePkgNow()||{}, s=(p.sessions||[])[Number($("#beSess").value||0)]||{};
+    if(!confirm(`تأكيد: تتغيّر الباقة من «${(BE_ROW&&BE_ROW.packageName)||"—"}» إلى «${p.name||""}»${s.label?" · "+s.label:""}${seesMoney()?`\nالمبلغ: ${$("#beAmount").value} د.ك`:""}\n\nيتحدّث معها ملف العميل وعيادتي وحسابات الشركة.`)) return;
+  }
   const btn=$("#beSave"); btn.disabled=true; const t=btn.textContent; btn.textContent="جارٍ الحفظ…";
   try{
     const r=await updateStaffBooking({
@@ -9018,7 +9094,9 @@ $("#beSave") && $("#beSave").addEventListener("click", async ()=>{
       consultantId:$("#beConsultant").value, mode:$("#beMode").value,
       startIso: (dt&&tm) ? nbIso(dt,tm) : undefined,
       name, email, phone:$("#bePhone").value.trim(),
-      amount:$("#beAmount").value, notes:$("#beNotes").value.trim(),
+      packageId: pkMoved ? $("#bePkg").value : undefined,
+      sessionIndex: ssMoved && $("#beSess").value!=="" ? Number($("#beSess").value) : undefined,
+      amount: seesMoney() ? $("#beAmount").value : undefined, notes:$("#beNotes").value.trim(),
       paymentMethod: $("#bePay") ? $("#bePay").value : undefined,
       paid: $("#bePaid") ? $("#bePaid").checked : undefined,
       notify: !$("#beNotify") || $("#beNotify").checked
@@ -9030,6 +9108,8 @@ $("#beSave") && $("#beSave").addEventListener("click", async ()=>{
        ends up moved in our books and not in theirs */
     const rd=(r&&r.data)||{};
     bkMsg((rd.moved?"انحفظ التعديل، وانتقل الموعد لوقته الجديد.":"انحفظ التعديل.")
+          +(rd.packageChanged?` صارت الباقة «${rd.packageName||""}»${rd.sessionLabel?" · "+rd.sessionLabel:""}.`:"")
+          +(rd.othersOnOld>0?` باقي ${rd.othersOnOld} جلسة لنفس العميل على الباقة القديمة — عدّلها بعد.`:"")
           +(rd.notified?" وانرسل إيميل للاستشاري 📩":""),true);
   }catch(e){
     $("#beMsg").textContent=(e&&e.message)||"تعذّر الحفظ"; $("#beMsg").className="addmsg err";
@@ -9332,7 +9412,7 @@ function renderBkCalDay(){
         ${mayEdit()&&!isCons()&&b.status==="paid"&&!b.voucher?`<button data-vch="${esc(b.id)}">حوّل لقسيمة</button>`:""}
         <button data-note="${esc(b.id)}">أضف ملاحظة</button>
         ${mayEdit()?`<button data-edit="${esc(b.id)}">تعديل</button>`:""}
-        ${mayEdit()&&!isCons()&&bkNeedsSecond(b)?`<button data-second="${esc(b.id)}">أضف الجلسة الثانية</button>`:""}
+        ${mayEdit()&&!isCons()&&bkNeedsSecond(b)?`<button data-second="${esc(b.id)}">${Number(b.sessionIndex||0)!==0?"أضف الجلسة الباقية":"أضف الجلسة الثانية"}</button>`:""}
         ${mayEdit()?`<button class="no" data-cx="${esc(b.id)}">ألغِ الموعد</button>`:""}
       </div>`:"")}
     </div>`;
@@ -10263,6 +10343,9 @@ $("#grpFlt") && $("#grpFlt").addEventListener("click",e=>{
     <h3 style="margin:0 0 4px;font-size:19px" id="bkEditTitle">تعديل الحجز</h3>
     <p class="muted" style="font-size:13px;margin:0 0 16px" id="bkEditSub"></p>
     <div class="addgrid">
+      <!-- 7 Dec 2026: the package itself, and which of its sessions this hour is -->
+      <div class="addf"><label>الباقة</label><select id="bePkg"></select></div>
+      <div class="addf"><label>الجلسة</label><select id="beSess"></select></div>
       <div class="addf"><label>الاستشاري</label>
         <select id="beConsultant" class="consultsel"></select></div>
       <div class="addf"><label>الطريقة</label>
@@ -10285,6 +10368,7 @@ $("#grpFlt") && $("#grpFlt").addEventListener("click",e=>{
         <label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px">
           <input id="bePaid" type="checkbox"> دفع فعلاً · يدخل حسابات الشركة</label></div>
     </div>
+    <div id="bePkgHint" hidden style="font-size:12.5px;color:var(--muted);line-height:1.8;margin-top:8px"></div>
     <div class="addf" style="margin-top:12px"><label>ملاحظات</label><input id="beNotes" type="text"></div>
     <div class="addrow">
       <label><input type="checkbox" id="beNotify" checked> بلّغ الاستشاري بالتعديل</label>
