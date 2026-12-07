@@ -563,7 +563,11 @@
        until its checkout closes on 5 Dec (it replaced the 28 Nov لقاء here) */
     { until:"2026-12-05T18:00:00+03:00", href:"courses/diwaniya-gold.html",
       img:"courses/img/diwaniya-gold-promo.jpg?v=2", w:1080, h:1350,
-      alt:"ديوانية الذهب — شلون نشتري ذهب بذكاء؟ السبت 5/12/2026، 6–8 مساءً، الجميرا، حضوري للنساء فقط، 20 د.ك", cta:"احجز مقعدك بـ 20 د.ك ←" }
+      alt:"ديوانية الذهب — شلون نشتري ذهب بذكاء؟ السبت 5/12/2026، 6–8 مساءً، الجميرا، حضوري للنساء فقط، 20 د.ك", cta:"احجز مقعدك بـ 20 د.ك ←" },
+    /* then «نسختنا في 2027», until its checkout closes on 27 Dec */
+    { until:"2026-12-27T18:00:00+03:00", href:"courses/vision.html",
+      img:"courses/img/vision-promo.jpg", w:1080, h:1350,
+      alt:"نسختنا في 2027 — Vision Board بالأهداف المالية مع م. سارة الهندي. الأحد 27/12/2026، 6–8 مساءً، فندق الجميرا، 29 د.ك للشخص و49 د.ك لشخصين", cta:"احجز مقعدك ←" }
   ];
   var now=Date.now(), ad=null;
   for(var i=0;i<ADS.length;i++){ if(now < Date.parse(ADS[i].until)){ ad=ADS[i]; break; } }

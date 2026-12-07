@@ -7009,8 +7009,8 @@ function renderEvents(){
   const paidRegs = regs.filter(r=>r.paid);
   const income = paidRegs.reduce((a,r)=>a+(Number(r.amount)||0),0);
   $("#eventKpis").innerHTML=
-    `<div class="kpi"><div class="n">${fmt(regs.length)}</div><div class="l">المسجّلين</div></div>` +
-    (income>0?`<div class="kpi"><div class="n">${fmt(income)} د.ك</div><div class="l">الدخل · ${fmt(paidRegs.length)} مقعد مدفوع</div></div>`:"") +
+    `<div class="kpi"><div class="n">${fmt(regs.reduce((a,r)=>a+(Number(r.seats)||1),0))}</div><div class="l">المسجّلين</div></div>` +
+    (income>0?`<div class="kpi"><div class="n">${fmt(income)} د.ك</div><div class="l">الدخل · ${fmt(paidRegs.reduce((a,r)=>a+(Number(r.seats)||1),0))} مقعد مدفوع</div></div>`:"") +
     (regs.some(r=>r.invited)?`<div class="kpi"><div class="n">${fmt(regs.filter(r=>r.invited).length)}</div><div class="l">قبلوا الدعوة · مقعد مجاني</div></div>`:"") +
     (vip?`<div class="kpi"><div class="n">${fmt(vip)}</div><div class="l">عملاء VIP · ساعة إضافية</div></div>`:"") +
     ((EVFILTER==="__all"||!EVFILTER)&&E.totals?`<div class="kpi"><div class="n">${fmt(E.totals.count||0)}</div><div class="l">إجمالي كل اللقاءات</div></div>`:"");
@@ -7023,7 +7023,7 @@ function renderEvents(){
     regs.map(r=>`<tr>
       <td class="num">${dt(r.when)}</td>
       ${showEv?`<td>${esc(r.eventName)||"—"}</td>`:""}
-      <td>${esc(r.name)||"—"}${r.vip?' <span class="badge" style="background:#D3A146;color:#2F1749">VIP</span>':""}${r.paid?' <span class="badge" style="background:#2F8789;color:#fff">مدفوع</span>':""}${r.invited?' <span class="badge" style="background:#962E37;color:#fff">دعوة</span>':""}</td>
+      <td>${esc(r.name)||"—"}${r.vip?' <span class="badge" style="background:#D3A146;color:#2F1749">VIP</span>':""}${r.paid?' <span class="badge" style="background:#2F8789;color:#fff">مدفوع</span>':""}${r.invited?' <span class="badge" style="background:#962E37;color:#fff">دعوة</span>':""}${Number(r.seats)===2?` <span class="badge" style="background:#5B5566;color:#fff">شخصين</span><div style="font-size:12.5px;color:var(--muted)">الشخص الثاني: ${esc(r.guestName)||"—"}</div>`:""}</td>
       <td>${esc(r.audience)||"—"}</td>
       <td style="white-space:normal;max-width:260px">${esc(r.goal)||"—"}</td>
       <td class="num">${esc(r.phone)||"—"}</td>
@@ -9006,7 +9006,7 @@ function bePkgHint(){
     : `تتغيّر الجلسة إلى «${s.label||""}».`;
 }
 
-let BEID="", BE_REVIVE=false;
+let BEID="", BE_REVIVE=false, BE_PAIDON="";
 function bkEditOpen(b){
   BEID=b.id;
   const reviving=b.status==="cancelled";
@@ -9039,6 +9039,10 @@ function bkEditOpen(b){
      the box showed that 0 and saving sent it back over what the client paid.
      No box for her, and nothing sent (the server ignores it from her too). */
   { const w=$("#beAmount").closest(".addf"); if(w) w.hidden = isCons() || !seesMoney(); }
+  /* the paid day, in Kuwait's calendar — for a booking that is paid, and only for whoever sees money */
+  BE_PAIDON = b.paidMs ? new Date(Number(b.paidMs)+3*3600e3).toISOString().slice(0,10) : "";
+  $("#bePaidOn").value=BE_PAIDON; $("#bePaidOn").max=new Date(Date.now()+3*3600e3).toISOString().slice(0,10);
+  $("#bePaidOnFld").hidden = isCons() || !seesMoney() || !BE_PAIDON;
   document.getElementById("bkEditOvl").classList.add("on");
 }
 function bkEditClose(){ document.getElementById("bkEditOvl").classList.remove("on"); }
@@ -9097,6 +9101,7 @@ $("#beSave") && $("#beSave").addEventListener("click", async ()=>{
       packageId: pkMoved ? $("#bePkg").value : undefined,
       sessionIndex: ssMoved && $("#beSess").value!=="" ? Number($("#beSess").value) : undefined,
       amount: seesMoney() ? $("#beAmount").value : undefined, notes:$("#beNotes").value.trim(),
+      paidOn: (seesMoney() && !isCons() && $("#bePaid").checked && $("#bePaidOn").value && $("#bePaidOn").value!==BE_PAIDON) ? $("#bePaidOn").value : undefined,
       paymentMethod: $("#bePay") ? $("#bePay").value : undefined,
       paid: $("#bePaid") ? $("#bePaid").checked : undefined,
       notify: !$("#beNotify") || $("#beNotify").checked
@@ -10368,6 +10373,9 @@ $("#grpFlt") && $("#grpFlt").addEventListener("click",e=>{
         <label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px">
           <input id="bePaid" type="checkbox"> دفع فعلاً · يدخل حسابات الشركة</label></div>
     </div>
+    <!-- 7 Dec 2026: the day it was paid — what puts the booking in a month of حسابات الشركة -->
+    <div class="addf" id="bePaidOnFld" style="margin-top:12px" hidden><label>تاريخ الدفع <span style="font-weight:400;color:var(--muted)">· يحدد الشهر اللي يطلع فيه المبلغ بحسابات الشركة</span></label>
+      <input id="bePaidOn" type="date"></div>
     <div id="bePkgHint" hidden style="font-size:12.5px;color:var(--muted);line-height:1.8;margin-top:8px"></div>
     <div class="addf" style="margin-top:12px"><label>ملاحظات</label><input id="beNotes" type="text"></div>
     <div class="addrow">
