@@ -13,13 +13,256 @@
 <link rel="stylesheet" href="assets/ds/tokens/effects.css">
 <link rel="stylesheet" href="assets/ds/tokens/base.css">
 <link rel="stylesheet" href="assets/css/site.css">
+<style>
+/* ================= 7 Dec 2026: the home page, dark and bold =================
+   Deep purple from top to bottom, cream type, and one colour per thing: the five stages run
+   burgundy → purple → teal, each clinic keeps its own colour. The motion is the brand's own
+   line: it sweeps in behind the first words and keeps a slow drift. */
+:root{--hx-bg:#2F1749;--hx-deep:#231038;--hx-soft:#3B2159;--hx-line:rgba(255,230,187,.16);--hx-cream:#FFE6BB;--hx-text:#DDD4EA;--hx-dim:#A898C2}
+html{scroll-behavior:smooth}
+body{background:var(--hx-bg);color:var(--hx-text)}
+.cc-header{background:rgba(31,14,49,.74);border-bottom-color:rgba(255,230,187,.1)}
+.cc-header .cc-navlink{color:#D9D0E6}.cc-header .cc-navlink:hover{color:var(--hx-cream)}
+.cc-header .cc-navlink.cc-navclinic{background:var(--hx-cream);color:var(--cc-purple)!important}
+.cc-header .cc-langbtn{border-color:rgba(255,230,187,.4);color:var(--hx-cream)}
+.cc-header .cc-langbtn:hover{border-color:var(--hx-cream);color:var(--hx-cream)}
+.cc-header .cc-header-cta .cc-btn-wa{background:var(--hx-cream);color:var(--cc-purple)}
+.cc-header .cc-social{border-color:rgba(255,230,187,.32);color:var(--hx-cream)}
+.cc-header .cc-burger{border-color:rgba(255,230,187,.4)}.cc-header .cc-burger span{background:var(--hx-cream)}
+
+.hx-label{display:block;font-size:15px;font-weight:600;color:#E9C77B}
+.hx-head{max-width:760px}
+.hx-h2{margin:10px 0 0;font-size:clamp(34px,5vw,68px);font-weight:500;line-height:1.16;letter-spacing:-.02em;color:var(--hx-cream);text-wrap:balance}
+.hx-sub{margin:16px 0 0;font-size:18px;line-height:1.8;color:var(--hx-text);max-width:52ch}
+.hx-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-size:18px;font-weight:700;cursor:pointer;text-decoration:none;border:0;border-radius:999px;padding:18px 38px;background:var(--hx-cream);color:var(--cc-purple);transition:transform .2s,box-shadow .2s,background .2s}
+.hx-btn:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.hx-btn.ghost{background:transparent;color:var(--hx-cream);box-shadow:inset 0 0 0 1.5px rgba(255,230,187,.5);font-size:16px;padding:15px 28px}
+.hx-btn.ghost:hover{background:rgba(255,230,187,.1);box-shadow:inset 0 0 0 1.5px var(--hx-cream)}
+.hx-btn:focus-visible,.hx-stage:focus-visible,.hx-door:focus-visible,.hx-person:focus-visible,.hx-tile:focus-visible{outline:3px solid #5FC9C9;outline-offset:4px}
+
+/* ---- hero ---- */
+.hx-hero{position:relative;overflow:hidden;min-height:calc(100svh - 71px);display:flex;align-items:center;background:radial-gradient(120% 90% at 85% 10%,#3D2160 0%,var(--hx-bg) 55%,var(--hx-deep) 100%)}
+.hx-art{position:absolute;inset:0;pointer-events:none;-webkit-mask-image:linear-gradient(to right,#000 20%,rgba(0,0,0,.13) 50%);mask-image:linear-gradient(to right,#000 20%,rgba(0,0,0,.13) 50%)}
+[dir="ltr"] .hx-art{-webkit-mask-image:linear-gradient(to left,#000 20%,rgba(0,0,0,.13) 50%);mask-image:linear-gradient(to left,#000 20%,rgba(0,0,0,.13) 50%)}
+/* the brand's line: a cream sheet seen through the line's own shape. It sweeps in once, then a
+   light keeps travelling along it while the whole drawing drifts. */
+.hx-line{position:absolute;inset:-8% -6%;background:linear-gradient(105deg,#FFE6BB 0%,#FFE6BB 40%,#FFFFFF 50%,#FFE6BB 60%,#FFE6BB 100%) 0 0/320% 100%;
+  -webkit-mask:url(brand/elements/line-bold.png) left center/auto 118% no-repeat;mask:url(brand/elements/line-bold.png) left center/auto 118% no-repeat;
+  transform:translate3d(var(--px,0),var(--py,0),0);
+  animation:hxSweep 2.6s .15s cubic-bezier(.65,0,.2,1) both,hxGlint 9s 2.8s linear infinite,hxDrift 26s 2.8s ease-in-out infinite alternate}
+[dir="ltr"] .hx-line{-webkit-mask-position:right center;mask-position:right center}
+@keyframes hxSweep{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+[dir="ltr"] .hx-line{animation-name:hxSweepL,hxGlint,hxDrift}
+@keyframes hxSweepL{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+@keyframes hxGlint{from{background-position:100% 0}to{background-position:-100% 0}}
+@keyframes hxDrift{from{scale:1;rotate:0deg}to{scale:1.07;rotate:1.6deg}}
+.hx-hero-in{position:relative;width:100%;padding-top:56px;padding-bottom:72px}
+.hx-tag{display:inline-block;font-size:15px;font-weight:600;color:var(--hx-cream);border:1.5px solid rgba(255,230,187,.42);border-radius:999px;padding:8px 18px;animation:hxUp .8s .2s both}
+.hx-h1{margin:26px 0 0;font-size:clamp(44px,7.4vw,118px);font-weight:500;line-height:1.1;letter-spacing:-.03em;color:var(--hx-cream);animation:hxUp 1s .35s both}
+.hx-h1 .l{display:block}
+@media(min-width:821px){.hx-h1 .l{white-space:nowrap}}
+[dir="ltr"] .hx-h1{font-size:clamp(40px,6.5vw,104px)}
+.hx-chaos{color:#EE8E99}.hx-clear{color:#5FC9C9}
+.hx-lead{margin:28px 0 0;max-width:40ch;font-size:clamp(18px,1.5vw,21px);line-height:1.8;color:var(--hx-text);animation:hxUp .9s .6s both}
+.hx-hero .hx-btn{margin-top:38px;animation:hxUp .9s .8s both}
+@keyframes hxUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+/* while the event pop-up is open the entrance waits, so it is seen and not played behind it */
+.hx-hold .hx-line,.hx-hold .hx-tag,.hx-hold .hx-h1,.hx-hold .hx-lead,.hx-hold .hx-btn{animation-play-state:paused}
+@media(max-width:820px){
+  .hx-hero{min-height:calc(100svh - 64px);align-items:flex-start}
+  .hx-hero-in{padding-top:40px;padding-bottom:30vh}
+  .hx-art{-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.12) 0%,rgba(0,0,0,.12) 60%,#000 82%);mask-image:linear-gradient(to bottom,rgba(0,0,0,.12) 0%,rgba(0,0,0,.12) 60%,#000 82%)}
+  [dir="ltr"] .hx-art{-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.12) 0%,rgba(0,0,0,.12) 60%,#000 82%);mask-image:linear-gradient(to bottom,rgba(0,0,0,.12) 0%,rgba(0,0,0,.12) 60%,#000 82%)}
+  .hx-line,[dir="ltr"] .hx-line{inset:0 -70% -4% -70%;-webkit-mask-size:auto 112%;mask-size:auto 112%;-webkit-mask-position:center;mask-position:center}
+  .hx-lead{margin-top:20px}.hx-hero .hx-btn{margin-top:28px}
+}
+
+/* ---- the band: one strip of cream laid across the page at a slant ---- */
+.hx-bandwrap{position:relative;z-index:3;overflow:hidden;margin-top:-46px;padding:38px 0 34px;pointer-events:none}
+.hx-band{width:114%;margin-inline-start:-7%;transform:rotate(-2.4deg);background:var(--hx-cream);box-shadow:0 14px 34px rgba(0,0,0,.38);padding:7px 0 6px;overflow:hidden;direction:ltr}
+.hx-band-in{display:flex;align-items:center;width:max-content;will-change:transform;transform:translate3d(var(--x,-30%),0,0)}
+[dir="rtl"] .hx-band-in{flex-direction:row-reverse}
+.hx-band span{font-size:clamp(21px,2.7vw,38px);font-weight:700;line-height:1.4;letter-spacing:-.01em;color:#2F1749;padding:0 clamp(12px,1.5vw,22px);white-space:nowrap}
+.hx-band img{width:clamp(18px,2vw,28px);height:auto;flex:none}
+
+/* ---- about ---- */
+.hx-about{padding:76px 0 100px}
+.hx-two{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:64px;align-items:center}
+.hx-say{margin:18px 0 0;font-size:clamp(24px,2.75vw,40px);font-weight:400;line-height:1.6;color:var(--hx-cream);text-wrap:pretty}
+.hx-say .w{opacity:.2;transition:opacity .35s}
+.hx-say .w.lit{opacity:1}
+.hx-say2{margin:26px 0 0;max-width:46ch;font-size:clamp(17px,1.35vw,19.5px);line-height:1.95;color:var(--hx-text)}
+/* the three clinics' shapes: they arrive one by one, sway, drift with the scroll, lean to the pointer */
+.hx-shapes{position:relative;width:min(100%,540px);aspect-ratio:1/1.02;margin-inline:auto}
+.hx-blob{position:absolute;display:block;text-decoration:none;opacity:0;scale:.55;
+  transform:translate3d(var(--px,0px),calc(var(--sy,0px) + var(--py,0px)),0);
+  transition:opacity .7s,scale .9s cubic-bezier(.2,1.3,.3,1),transform .25s ease-out}
+.hx-shapes.in .hx-blob{opacity:1;scale:1}
+.hx-shapes.in .b2{transition-delay:.18s,.18s,0s}.hx-shapes.in .b3{transition-delay:.36s,.36s,0s}
+.hx-blob.b1{width:52%;top:0;inset-inline-start:3%}
+.hx-blob.b2{width:60%;top:25%;inset-inline-end:0;z-index:2}
+.hx-blob.b3{width:46%;bottom:0;inset-inline-start:11%}
+.hx-blob img{display:block;width:100%;height:auto;filter:drop-shadow(0 24px 40px rgba(0,0,0,.4));animation:hxFloat 9s ease-in-out infinite alternate;transition:scale .45s cubic-bezier(.2,1.3,.3,1)}
+.hx-blob.b2 img{animation-duration:11s;animation-delay:-4s}.hx-blob.b3 img{animation-duration:8s;animation-delay:-2s}
+@keyframes hxFloat{from{transform:translateY(-9px) rotate(-5deg)}to{transform:translateY(9px) rotate(5deg)}}
+.hx-blob span{position:absolute;left:50%;bottom:9%;translate:-50% 0;white-space:nowrap;background:var(--hx-cream);color:#2F1749;border-radius:999px;padding:6px 15px;font-size:14px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.3);transition:translate .3s,background .3s}
+.hx-blob:hover img,.hx-blob:focus-visible img{scale:1.08}
+.hx-blob:hover span,.hx-blob:focus-visible span{translate:-50% -6px;background:#fff}
+.hx-blob:focus-visible{outline:3px solid #5FC9C9;outline-offset:4px;border-radius:50%}
+.hx-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:76px;border-top:1px solid var(--hx-line)}
+.hx-stats div{padding:30px 0 0;border-inline-start:1px solid var(--hx-line);padding-inline-start:26px}
+.hx-stats div:first-child{border-inline-start:0;padding-inline-start:0}
+.hx-stats b{display:block;font-size:clamp(46px,6vw,88px);font-weight:300;line-height:1;color:var(--hx-cream);font-variant-numeric:tabular-nums;direction:ltr;text-align:start}
+[dir="rtl"] .hx-stats b{text-align:right}
+.hx-stats span{display:block;margin-top:12px;font-size:16px;color:var(--hx-dim)}
+@media(max-width:900px){.hx-two{grid-template-columns:1fr;gap:40px}.hx-shapes{width:min(100%,380px)}.hx-blob span{font-size:12.5px;padding:5px 12px}}
+@media(max-width:760px){.hx-bandwrap{margin-top:-34px;padding:22px 0 20px}.hx-about{padding:52px 0 70px}.hx-stats{grid-template-columns:1fr 1fr;row-gap:8px;margin-top:54px}.hx-stats div:nth-child(3){border-inline-start:0;padding-inline-start:0}.hx-stats div{padding-top:24px}}
+
+/* ---- the five stages ---- */
+.hx-journey{padding:100px 0;background:var(--hx-deep)}
+.hx-stages{display:flex;gap:10px;height:clamp(400px,60vh,520px);margin-top:54px}
+.hx-stage{position:relative;overflow:hidden;flex:1 1 0;min-width:0;font:inherit;color:var(--hx-cream);text-align:start;cursor:pointer;border:0;border-radius:28px;background:var(--c);padding:0;
+  transition:flex-grow .75s cubic-bezier(.3,.9,.2,1),filter .4s}
+.hx-stage:not(.on){filter:saturate(.8) brightness(.82)}
+.hx-stage:not(.on):hover{filter:none}
+.hx-stage.on{flex-grow:5}
+.hx-stage .n{position:absolute;top:24px;inset-inline-start:26px;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;opacity:.85}
+.hx-stage .v{position:absolute;top:auto;bottom:28px;left:0;right:0;margin:0 auto;width:max-content;writing-mode:vertical-rl;font-size:26px;font-weight:500;white-space:nowrap;transition:opacity .3s}
+.hx-stage.on .v{opacity:0}
+.hx-stage .body{position:absolute;inset:auto 34px 34px 34px;display:block;max-width:440px;opacity:0;transform:translateY(18px);transition:opacity .35s,transform .35s;pointer-events:none}
+.hx-stage.on .body{opacity:1;transform:none;transition-delay:.32s}
+.hx-stage em{display:inline-block;font-style:normal;font-size:14px;font-weight:600;background:rgba(255,255,255,.16);border-radius:999px;padding:5px 14px}
+.hx-stage strong{display:block;margin-top:14px;font-size:clamp(40px,5vw,70px);font-weight:500;line-height:1.1;letter-spacing:-.02em}
+.hx-stage .d{display:block;margin-top:12px;font-size:19px;line-height:1.7;color:#F3ECFA}
+.hx-stage img{position:absolute;top:34px;inset-inline-end:34px;width:min(230px,26%);height:auto;opacity:0;transform:scale(.8) rotate(-8deg);transition:opacity .45s,transform .7s cubic-bezier(.2,.9,.2,1)}
+.hx-stage.on img{opacity:1;transform:none;transition-delay:.25s}
+.hx-symnote{margin-top:58px;max-width:760px}
+.hx-symnote h3{margin:0;font-size:clamp(24px,2.6vw,34px);font-weight:500;color:var(--hx-cream)}
+.hx-symnote p{margin:12px 0 0;font-size:17px;line-height:1.9;color:var(--hx-text)}
+@media(max-width:820px){
+  .hx-journey{padding:76px 0}
+  .hx-stages{flex-direction:column;height:auto;gap:8px;margin-top:38px}
+  .hx-stage{flex:none;height:74px;border-radius:22px;transition:height .6s cubic-bezier(.3,.9,.2,1),filter .4s}
+  .hx-stage.on{height:330px}
+  .hx-stage .n{top:25px;inset-inline-start:22px}
+  .hx-stage .v{writing-mode:horizontal-tb;bottom:auto;top:19px;left:auto;right:64px;margin:0;font-size:22px}
+  [dir="ltr"] .hx-stage .v{left:64px;right:auto}
+  .hx-stage .body{inset:auto 22px 24px 22px}
+  .hx-stage img{top:22px;inset-inline-end:22px;width:104px}
+  .hx-stage .d{font-size:17px}
+}
+
+/* ---- the three clinics ---- */
+.hx-clinics{padding:104px 0 96px}
+.hx-doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:54px}
+.hx-door{position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:520px;border-radius:32px;background:var(--c);color:#fff;text-decoration:none;padding:34px 32px 30px;
+  transition:transform .45s cubic-bezier(.2,.9,.2,1),box-shadow .45s}
+.hx-door::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(340px circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.22),transparent 70%)}
+.hx-door > *{position:relative;z-index:1}
+.hx-door-mark{position:absolute!important;z-index:0!important;inset:-70px auto auto -80px;width:320px;height:auto;opacity:.14;transition:transform 1.1s cubic-bezier(.2,.9,.2,1),opacity .4s}
+[dir="ltr"] .hx-door-mark{inset:-70px -80px auto auto}
+.hx-door-logo{display:flex;align-items:center;justify-content:center;width:76px;height:76px;border-radius:22px;background:var(--soft)}
+.hx-door small{margin-top:auto;padding-top:60px;font-size:15px;font-weight:600;color:var(--soft)}
+.hx-door h3{margin:6px 0 0;font-size:clamp(38px,4.2vw,58px);font-weight:500;line-height:1.1;letter-spacing:-.02em;color:#fff}
+.hx-door p{margin:14px 0 0;font-size:16.5px;line-height:1.8;color:rgba(255,255,255,.9)}
+.hx-door-who{display:flex;align-items:center;margin-top:20px;font-size:14.5px;font-weight:600;color:#fff}
+.hx-door-who img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--c);background:#fff}
+.hx-door-who img + img{margin-inline-start:-12px}
+.hx-door-who span{margin-inline-start:12px}
+.hx-door-go{display:inline-flex;align-items:center;gap:10px;margin-top:26px;padding-top:20px;border-top:1px solid rgba(255,255,255,.28);font-size:17px;font-weight:700}
+.hx-door-go i{font-style:normal;transition:transform .3s}
+.hx-door:hover{transform:translateY(-12px);box-shadow:0 34px 70px rgba(0,0,0,.42)}
+.hx-door:hover::after{opacity:1}
+.hx-door:hover .hx-door-mark{transform:rotate(-18deg) scale(1.16);opacity:.22}
+.hx-door:hover .hx-door-go i{transform:translateX(-8px)}
+[dir="ltr"] .hx-door:hover .hx-door-go i{transform:translateX(8px)}
+.hx-quizrow{margin-top:36px;text-align:center}
+@media(max-width:900px){.hx-clinics{padding:76px 0 70px}.hx-doors{grid-template-columns:1fr;margin-top:38px}.hx-door{min-height:0;padding:28px 24px 26px}.hx-door small{padding-top:34px}}
+
+/* ---- the consultants ---- */
+.hx-people{padding:100px 0;background:var(--hx-deep)}
+.hx-team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:54px}
+.hx-person{display:block;text-decoration:none;color:inherit}
+.hx-ph{display:block;transition:transform .5s cubic-bezier(.2,.9,.2,1)}
+.hx-ph img{width:100%;height:auto;display:block;border-radius:0 0 34px 34px;transition:transform .7s cubic-bezier(.2,.9,.2,1)}
+.hx-person:hover .hx-ph{transform:translateY(-10px)}
+.hx-person:hover .hx-ph img{transform:scale(1.03) rotate(-1.2deg)}
+.hx-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.hx-chips i{font-style:normal;font-size:12.5px;font-weight:600;color:#fff;background:var(--c);border-radius:999px;padding:5px 13px}
+.hx-person strong{display:block;margin-top:12px;font-size:clamp(24px,2.4vw,32px);font-weight:500;color:var(--hx-cream)}
+.hx-person em{display:block;margin-top:6px;font-style:normal;font-size:15.5px;line-height:1.6;color:var(--hx-dim)}
+@media(max-width:820px){.hx-people{padding:76px 0}.hx-team{grid-template-columns:1fr;gap:34px;max-width:420px;margin-top:38px}}
+
+/* ---- discover ---- */
+.hx-disc{padding:104px 0 96px}
+.hx-bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-top:54px}
+.hx-tile{position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:250px;font:inherit;text-align:start;text-decoration:none;cursor:pointer;border:0;border-radius:30px;padding:30px 30px 28px;color:#fff;
+  transition:transform .4s cubic-bezier(.2,.9,.2,1),box-shadow .4s}
+.hx-tile.t1{grid-column:span 3;background:#D3A146;color:var(--cc-purple)}
+.hx-tile.t2{grid-column:span 3;background:#614580}
+.hx-tile.t3{grid-column:span 2;background:#2F8789}
+.hx-tile.t4{grid-column:span 2;background:#962E37}
+.hx-tile.t5{grid-column:span 2;background:#505632}
+.hx-tile small{font-size:15px;font-weight:700;opacity:.9}
+.hx-tile strong{display:block;margin-top:auto;padding-top:40px;max-width:16ch;font-size:clamp(26px,2.8vw,40px);font-weight:500;line-height:1.25;letter-spacing:-.01em}
+.hx-tile.t3 strong,.hx-tile.t4 strong,.hx-tile.t5 strong{font-size:clamp(23px,2.2vw,30px)}
+.hx-tile span{display:block;margin-top:10px;font-size:16px;line-height:1.7;opacity:.92;max-width:34ch}
+.hx-tile .go{position:absolute;top:26px;inset-inline-end:26px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.2);transition:transform .35s,background .3s}
+.hx-tile.t1 .go{background:rgba(47,23,73,.14)}
+.hx-tile .go::before{content:"";position:absolute;inset:0;margin:auto;width:11px;height:11px;border-top:2.5px solid currentColor;border-left:2.5px solid currentColor;transform:rotate(-45deg);translate:2px 0}
+[dir="ltr"] .hx-tile .go::before{transform:rotate(135deg);translate:-2px 0}
+.hx-tile:hover{transform:translateY(-8px);box-shadow:0 28px 60px rgba(0,0,0,.4)}
+.hx-tile:hover .go{transform:scale(1.14);background:rgba(255,255,255,.34)}
+@media(max-width:900px){.hx-disc{padding:76px 0 70px}.hx-bento{grid-template-columns:1fr;margin-top:38px}.hx-tile.t1,.hx-tile.t2,.hx-tile.t3,.hx-tile.t4,.hx-tile.t5{grid-column:auto}.hx-tile{min-height:190px;padding:26px 24px}}
+
+/* ---- videos: the one light room in the house, so the players read as they do today ---- */
+.hx-light{background:var(--hx-cream);color:var(--cc-ink);padding-bottom:84px}
+.hx-light .cc-eyebrow{color:var(--cc-burgundy)}
+
+/* ---- how it works ---- */
+.hx-how{padding:104px 0;background:#3B2159}
+.hx-steps{position:relative;list-style:none;margin:60px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px}
+.hx-steps::before{content:"";position:absolute;top:34px;inset-inline:0;height:2px;background:var(--hx-cream);transform:scaleX(0);transform-origin:right;transition:transform 1.8s cubic-bezier(.4,0,.2,1)}
+[dir="ltr"] .hx-steps::before{transform-origin:left}
+.hx-steps.in::before{transform:scaleX(1)}
+.hx-steps li{position:relative}
+.hx-steps .n{position:relative;display:flex;align-items:center;justify-content:center;width:68px;height:68px;border-radius:50%;font-size:26px;font-weight:600;color:var(--hx-cream);background:#3B2159;box-shadow:inset 0 0 0 2px var(--hx-cream);transition:background .4s,color .4s,transform .4s}
+.hx-steps.in .n{background:var(--hx-cream);color:var(--cc-purple)}
+.hx-steps.in li:nth-child(1) .n{transition-delay:.15s}.hx-steps.in li:nth-child(2) .n{transition-delay:.6s}.hx-steps.in li:nth-child(3) .n{transition-delay:1.05s}.hx-steps.in li:nth-child(4) .n{transition-delay:1.5s}
+.hx-steps h3{margin:26px 0 0;font-size:clamp(22px,2.2vw,28px);font-weight:500;color:var(--hx-cream)}
+.hx-steps p{margin:10px 0 0;font-size:16.5px;line-height:1.8;color:var(--hx-text)}
+@media(max-width:900px){.hx-how{padding:76px 0}.hx-steps{grid-template-columns:1fr;gap:34px;margin-top:40px}.hx-steps::before{top:0;bottom:0;inset-inline:auto;inset-inline-start:33px;width:2px;height:auto;transform:scaleY(0);transform-origin:top}.hx-steps.in::before{transform:scaleY(1)}.hx-steps li{padding-inline-start:96px;min-height:68px}.hx-steps .n{position:absolute;inset-inline-start:0;top:0}.hx-steps h3{margin-top:0;padding-top:6px}}
+
+/* ---- عيادتي, the newsletter and the last word ---- */
+.cc-clinicband{margin-top:0;padding-top:96px;padding-bottom:96px;max-width:1160px}
+.cc-clinicband-in{background:var(--hx-cream);color:var(--cc-purple);border-radius:34px;padding:44px 42px}
+.cc-clinicband h2{color:var(--cc-purple);font-size:clamp(32px,4vw,52px);font-weight:500;letter-spacing:-.02em}
+.cc-clinicband p{color:#4A3566;font-size:17px}
+.cc-clinicband a.cc-btn{background:var(--cc-purple);color:var(--hx-cream);font-size:17px;padding:17px 32px}
+.hx-cta{position:relative;overflow:hidden;padding:120px 0 126px;text-align:center;background:radial-gradient(90% 120% at 50% 0%,#3D2160 0%,var(--hx-bg) 60%,var(--hx-deep) 100%)}
+.hx-cta-art{position:absolute;inset:-6% auto auto 4%;width:min(300px,28vw);height:auto;opacity:.22;animation:hxSway 14s ease-in-out infinite alternate}
+[dir="ltr"] .hx-cta-art{inset:-6% 4% auto auto}
+@keyframes hxSway{from{transform:translateY(-12px) rotate(-3deg)}to{transform:translateY(16px) rotate(3deg)}}
+.hx-cta .cc-wrap{position:relative}
+.hx-cta h2{margin:0;font-size:clamp(44px,8vw,120px);font-weight:500;line-height:1.08;letter-spacing:-.03em;color:var(--hx-cream)}
+.hx-cta p{margin:22px auto 0;max-width:46ch;font-size:19px;line-height:1.8;color:var(--hx-text)}
+.hx-cta .cc-btn-wa{margin-top:38px;font-size:18px;padding:18px 38px;background:var(--hx-cream);color:var(--cc-purple)}
+
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .hx-line,.hx-tag,.hx-h1,.hx-lead,.hx-hero .hx-btn,.hx-blob img,.hx-cta-art{animation:none}
+  .hx-blob{opacity:1;scale:1;transition:none}
+  .hx-say .w{opacity:1;transition:none}
+  .hx-stage,.hx-stage .body,.hx-stage img,.hx-door,.hx-door-mark,.hx-ph,.hx-ph img,.hx-tile,.hx-steps::before,.hx-steps .n,.hx-btn{transition:none}
+}
+</style>
 </head>
 <body>
 
 <!-- HEADER -->
 <header class="cc-header">
   <div class="cc-header-in">
-    <a class="cc-logo" href="#top"><img src="brand/logo/logo-primary.png" alt="Cash Clinic" style="height:38px;width:auto;display:block;"></a>
+    <a class="cc-logo" href="#top"><img src="brand/logo/logo-cream.png" alt="Cash Clinic" style="height:38px;width:auto;display:block;"></a>
     <nav class="cc-nav-links">
       <a class="cc-navlink" href="#clinics" data-ar="عياداتنا" data-en="Clinics">عياداتنا</a>
       <a class="cc-navlink" href="#consultants" data-ar="استشاريونا" data-en="Consultants">استشاريونا</a>
@@ -42,202 +285,215 @@
   </div>
 </header>
 
-<!-- HERO -->
-<section id="top" style="position:relative;">
-  <div class="cc-wrap" style="padding-top:72px;padding-bottom:40px;">
-    <div class="cc-hero-inner" style="display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;">
-      <div>
-        <span class="cc-rise cc-lat-track" style="display:inline-block;max-width:100%;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--cc-teal-700);background:var(--cc-teal-100);padding:7px 15px;border-radius:var(--radius-pill);" data-ar="عيادة الصحة المالية الأولى في الكويت" data-en="Kuwait's leading financial wellness clinic">عيادة الصحة المالية الأولى في الكويت</span>
-        <h1 class="cc-rise" style="font-size:clamp(38px,5.4vw,68px);line-height:1.1;font-weight:300;letter-spacing:-.02em;margin:22px 0 0;color:var(--cc-ink);">
-          <span data-ar="نأخذك من " data-en="We take you from ">نأخذك من </span><span style="color:var(--cc-burgundy);" data-ar="الفوضى المالية" data-en="financial chaos">الفوضى المالية</span><span data-ar="… إلى " data-en=" to ">… إلى </span><span style="color:var(--cc-teal);" data-ar="الوضوح والسيطرة" data-en="clarity &amp; control">الوضوح والسيطرة</span><span data-ar="." data-en=".">.</span>
-        </h1>
-        <p class="cc-rise" style="font-size:19px;line-height:1.7;color:var(--cc-grey-700);margin:24px 0 0;max-width:44ch;" data-ar="ثلاث عيادات متخصصة، استشاريون معتمدون، وحلول مالية مفصلة على احتياجك. تواصل معنا مباشرة عبر واتساب." data-en="Three specialized clinics, certified consultants, and financial solutions tailored to you. Reach us directly on WhatsApp.">ثلاث عيادات متخصصة، استشاريون معتمدون، وحلول مالية مفصلة على احتياجك. تواصل معنا مباشرة عبر واتساب.</p>
-        <div class="cc-rise" style="display:flex;flex-wrap:wrap;gap:14px;margin:32px 0 0;">
-          <a class="cc-btn cc-btn-p" data-quiz-open href="#quiz" style="font-size:16px;padding:15px 28px;" data-ar="خذ اختبارك" data-en="Take Your Quiz">خذ اختبارك</a>
-          <a class="cc-btn cc-btn-ghost" href="#clinics" style="font-size:16px;padding:15px 28px;" data-ar="تصفح العيادات" data-en="Browse Clinics">تصفح العيادات</a>
-        </div>
-        <div style="display:flex;gap:40px;margin:44px 0 0;flex-wrap:wrap;">
-          <div>
-            <div style="font-size:40px;font-weight:300;color:var(--cc-purple);line-height:1;">3</div>
-            <div style="font-size:14px;color:var(--cc-grey-500);margin-top:7px;" data-ar="عيادات متخصصة" data-en="Specialized clinics">عيادات متخصصة</div>
-          </div>
-          <div>
-            <div style="font-size:40px;font-weight:300;color:var(--cc-purple);line-height:1;">3</div>
-            <div style="font-size:14px;color:var(--cc-grey-500);margin-top:7px;" data-ar="استشاريون معتمدون" data-en="Certified consultants">استشاريون معتمدون</div>
-          </div>
-          <div>
-            <div style="font-size:40px;font-weight:300;color:var(--cc-purple);line-height:1;">+20</div>
-            <div style="font-size:14px;color:var(--cc-grey-500);margin-top:7px;" data-ar="خدمة استشارية" data-en="Consultation services">خدمة استشارية</div>
-          </div>
-        </div>
+<!-- HERO: one message, one button, the brand line moving behind it -->
+<section id="top" class="hx-hero">
+  <div class="hx-art" aria-hidden="true"><div class="hx-line" id="hxLine"></div></div>
+  <div class="cc-wrap hx-hero-in">
+    <span class="hx-tag" data-ar="عيادة الصحة المالية الأولى في الكويت" data-en="Kuwait's leading financial wellness clinic">عيادة الصحة المالية الأولى في الكويت</span>
+    <h1 class="hx-h1"><span class="l" data-ar="نأخذك من" data-en="We take you from">نأخذك من</span> <span class="l hx-chaos" data-ar="الفوضى المالية" data-en="financial chaos">الفوضى المالية</span> <span class="l"><span data-ar="إلى" data-en="to">إلى</span> <span class="hx-clear" data-ar="الوضوح والسيطرة." data-en="clarity &amp; control.">الوضوح والسيطرة.</span></span></h1>
+    <p class="hx-lead" data-ar="ثلاث عيادات متخصصة، استشاريون معتمدون، وحلول مالية مفصلة على احتياجك. تواصل معنا مباشرة عبر واتساب." data-en="Three specialized clinics, certified consultants, and financial solutions tailored to you. Reach us directly on WhatsApp.">ثلاث عيادات متخصصة، استشاريون معتمدون، وحلول مالية مفصلة على احتياجك. تواصل معنا مباشرة عبر واتساب.</p>
+    <a class="hx-btn" data-quiz-open href="#quiz" data-ar="خذ اختبارك" data-en="Take Your Quiz">خذ اختبارك</a>
+  </div>
+</section>
+
+<!-- what we do, in three words: one cream band laid across the page at a slant; the scroll moves it -->
+<div class="hx-bandwrap" aria-hidden="true"><div class="hx-band"><div class="hx-band-in" id="hxBand"><span data-ar="نشخص" data-en="Diagnose">نشخص</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نعالج" data-en="Treat">نعالج</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نطور" data-en="Develop">نطور</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نشخص" data-en="Diagnose">نشخص</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نعالج" data-en="Treat">نعالج</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نطور" data-en="Develop">نطور</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نشخص" data-en="Diagnose">نشخص</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نعالج" data-en="Treat">نعالج</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نطور" data-en="Develop">نطور</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نشخص" data-en="Diagnose">نشخص</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نعالج" data-en="Treat">نعالج</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نطور" data-en="Develop">نطور</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نشخص" data-en="Diagnose">نشخص</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نعالج" data-en="Treat">نعالج</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نطور" data-en="Develop">نطور</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نشخص" data-en="Diagnose">نشخص</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نعالج" data-en="Treat">نعالج</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نطور" data-en="Develop">نطور</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نشخص" data-en="Diagnose">نشخص</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نعالج" data-en="Treat">نعالج</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نطور" data-en="Develop">نطور</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نشخص" data-en="Diagnose">نشخص</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نعالج" data-en="Treat">نعالج</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نطور" data-en="Develop">نطور</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نشخص" data-en="Diagnose">نشخص</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نعالج" data-en="Treat">نعالج</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نطور" data-en="Develop">نطور</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نشخص" data-en="Diagnose">نشخص</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نعالج" data-en="Treat">نعالج</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نطور" data-en="Develop">نطور</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نشخص" data-en="Diagnose">نشخص</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نعالج" data-en="Treat">نعالج</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نطور" data-en="Develop">نطور</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نشخص" data-en="Diagnose">نشخص</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نعالج" data-en="Treat">نعالج</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نطور" data-en="Develop">نطور</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نشخص" data-en="Diagnose">نشخص</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نعالج" data-en="Treat">نعالج</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نطور" data-en="Develop">نطور</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نشخص" data-en="Diagnose">نشخص</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نعالج" data-en="Treat">نعالج</span><img src="brand/mark/mark-purple.png" alt=""><span data-ar="نطور" data-en="Develop">نطور</span><img src="brand/mark/mark-purple.png" alt=""></div></div></div>
+
+<!-- ABOUT: the words on one side; on the other the three clinics' own shapes, afloat, each a way in -->
+<section id="about" class="hx-about">
+  <div class="cc-wrap">
+    <div class="hx-two">
+      <div class="hx-words">
+        <span class="hx-label" data-ar="من نحن" data-en="About Us">من نحن</span>
+        <p class="hx-say" data-reveal data-ar="كاش كلينك شركة متخصصة في الحلول والاستشارات المالية تساعد الأفراد والأسر والمؤسسات على تشخيص التحديات المالية وفهم أسبابها الجذرية وتطبيق حلول مستدامة تدعم الصحة المالية على المدى الطويل." data-en="Cash Clinic is a firm specialized in financial solutions and advisory, helping individuals, families, and institutions diagnose their financial challenges, understand their root causes, and apply sustainable solutions that support long-term financial health.">كاش كلينك شركة متخصصة في الحلول والاستشارات المالية تساعد الأفراد والأسر والمؤسسات على تشخيص التحديات المالية وفهم أسبابها الجذرية وتطبيق حلول مستدامة تدعم الصحة المالية على المدى الطويل.</p>
+        <p class="hx-say2" data-ar="ومن خلال الجمع بين التحليل المالي والتخطيط الاستراتيجي والمتابعة المستمرة، تمكّن الشركة عملاءها من اتخاذ قرارات مالية مدروسة بثقة ووضوح." data-en="By combining financial analysis, strategic planning, and continuous follow-up, the firm enables its clients to make well-considered financial decisions with confidence and clarity.">ومن خلال الجمع بين التحليل المالي والتخطيط الاستراتيجي والمتابعة المستمرة، تمكّن الشركة عملاءها من اتخاذ قرارات مالية مدروسة بثقة ووضوح.</p>
       </div>
-      <div class="cc-hero-visual" style="position:relative;display:flex;justify-content:center;">
-        <img class="cc-tangle" src="brand/elements/tangle-flower-gradient.png" alt="" style="position:relative;height:min(560px,64vh);width:auto;max-width:100%;">
+      <div class="hx-shapes" id="hxShapes">
+        <a class="hx-blob b1" href="clinics/cash-nas.html"><img src="brand/blobs/blob-nas.png" alt="" width="640" height="640"><span>Cash Nas</span></a>
+        <a class="hx-blob b2" href="clinics/cash-invest.html"><img src="brand/blobs/blob-invest.png" alt="" width="640" height="640"><span>Cash Invest</span></a>
+        <a class="hx-blob b3" href="clinics/cash-riyada.html"><img src="brand/blobs/blob-riyada.png" alt="" width="640" height="640"><span>Cash Riyada</span></a>
       </div>
+    </div>
+    <div class="hx-stats" id="hxStats">
+      <div><b data-count="3">3</b><span data-ar="عيادات متخصصة" data-en="Specialized clinics">عيادات متخصصة</span></div>
+      <div><b data-count="3">3</b><span data-ar="استشاريون معتمدون" data-en="Certified consultants">استشاريون معتمدون</span></div>
+      <div><b data-count="20" data-plus="1">+20</b><span data-ar="خدمة استشارية" data-en="Consultation services">خدمة استشارية</span></div>
+      <div><b data-count="5000" data-plus="1">+5000</b><span data-ar="جلسة استشارية" data-en="Consultation sessions">جلسة استشارية</span></div>
     </div>
   </div>
 </section>
 
-<!-- ABOUT -->
-<section id="about" style="margin-top:56px;">
-  <div class="cc-wrap" style="padding-top:64px;padding-bottom:8px;">
-    <div class="cc-sec-head">
-      <span class="cc-eyebrow" data-ar="من نحن" data-en="About Us">من نحن</span>
+<!-- THE FIVE STAGES: five doors side by side; the open one tells its stage, in the mark's own drawing -->
+<section id="journey" class="hx-journey">
+  <div class="cc-wrap">
+    <div class="hx-head">
+      <span class="hx-label" data-ar="الرحلة المالية" data-en="A Cash Clinic Journey">الرحلة المالية</span>
+      <h2 class="hx-h2" data-ar="من التعقيد إلى الاستقرار" data-en="From complexity to stability">من التعقيد إلى الاستقرار</h2>
+      <p class="hx-sub" data-ar="كل حالة مالية تبدأ متشابكة. نمشي معك خمس خطوات حتى تتحول الخيوط المتشابكة إلى خط واحد واضح." data-en="Every financial situation starts tangled. We walk five steps with you until the knots resolve into one clear line.">كل حالة مالية تبدأ متشابكة. نمشي معك خمس خطوات حتى تتحول الخيوط المتشابكة إلى خط واحد واضح.</p>
     </div>
-    <div style="max-width:760px;margin:0 auto;text-align:center;">
-      <p style="font-size:18px;line-height:1.9;color:var(--cc-grey-700);margin:0;" data-ar="كاش كلينك شركة متخصصة في الحلول والاستشارات المالية تساعد الأفراد والأسر والمؤسسات على تشخيص التحديات المالية وفهم أسبابها الجذرية وتطبيق حلول مستدامة تدعم الصحة المالية على المدى الطويل." data-en="Cash Clinic is a firm specialized in financial solutions and advisory, helping individuals, families, and institutions diagnose their financial challenges, understand their root causes, and apply sustainable solutions that support long-term financial health.">كاش كلينك شركة متخصصة في الحلول والاستشارات المالية تساعد الأفراد والأسر والمؤسسات على تشخيص التحديات المالية وفهم أسبابها الجذرية وتطبيق حلول مستدامة تدعم الصحة المالية على المدى الطويل.</p>
-      <p style="font-size:18px;line-height:1.9;color:var(--cc-grey-700);margin:20px 0 0;" data-ar="ومن خلال الجمع بين التحليل المالي والتخطيط الاستراتيجي والمتابعة المستمرة، تمكّن الشركة عملاءها من اتخاذ قرارات مالية مدروسة بثقة ووضوح." data-en="By combining financial analysis, strategic planning, and continuous follow-up, the firm enables its clients to make well-considered financial decisions with confidence and clarity.">ومن خلال الجمع بين التحليل المالي والتخطيط الاستراتيجي والمتابعة المستمرة، تمكّن الشركة عملاءها من اتخاذ قرارات مالية مدروسة بثقة ووضوح.</p>
+    <div class="hx-stages" id="hxStages">
+      <button type="button" class="hx-stage" data-i="0" style="--c:#8E2B36;">
+        <span class="n">01</span>
+        <span class="v" data-ar="التعقيد" data-en="Complexity">التعقيد</span>
+        <span class="body"><em data-ar="مرحلة المشكلة" data-en="The problem stage">مرحلة المشكلة</em><strong data-ar="التعقيد" data-en="Complexity">التعقيد</strong><span class="d" data-ar="التزامات متراكمة وصورة مالية غير واضحة." data-en="Accumulated obligations, an unclear financial picture.">التزامات متراكمة وصورة مالية غير واضحة.</span></span>
+        <img src="brand/mark/mark-j1-cream.png" alt="" width="338" height="347">
+      </button>
+      <button type="button" class="hx-stage" data-i="1" style="--c:#74294F;">
+        <span class="n">02</span>
+        <span class="v" data-ar="التحليل" data-en="Analysis">التحليل</span>
+        <span class="body"><em data-ar="العثور على المشكلة" data-en="Finding the problem">العثور على المشكلة</em><strong data-ar="التحليل" data-en="Analysis">التحليل</strong><span class="d" data-ar="نجد المشكلة الحقيقية ونسميها بدقة." data-en="We find the real problem and name it precisely.">نجد المشكلة الحقيقية ونسميها بدقة.</span></span>
+        <img src="brand/mark/mark-j2-cream.png" alt="" width="338" height="347">
+      </button>
+      <button type="button" class="hx-stage" data-i="2" style="--c:#5A3C7D;">
+        <span class="n">03</span>
+        <span class="v" data-ar="التنظيم" data-en="Organization">التنظيم</span>
+        <span class="body"><em data-ar="فرز الأفكار" data-en="Sorting ideas">فرز الأفكار</em><strong data-ar="التنظيم" data-en="Organization">التنظيم</strong><span class="d" data-ar="نرتب الأولويات والأفكار في خطة واضحة." data-en="We sort priorities and ideas into a clear plan.">نرتب الأولويات والأفكار في خطة واضحة.</span></span>
+        <img src="brand/mark/mark-j3-cream.png" alt="" width="338" height="347">
+      </button>
+      <button type="button" class="hx-stage" data-i="3" style="--c:#35618A;">
+        <span class="n">04</span>
+        <span class="v" data-ar="الحل" data-en="Solution">الحل</span>
+        <span class="body"><em data-ar="العثور على مخرج" data-en="Finding a way out">العثور على مخرج</em><strong data-ar="الحل" data-en="Solution">الحل</strong><span class="d" data-ar="نرسم طريق الخروج خطوة بخطوة." data-en="We map the way out, step by step.">نرسم طريق الخروج خطوة بخطوة.</span></span>
+        <img src="brand/mark/mark-j4-cream.png" alt="" width="338" height="347">
+      </button>
+      <button type="button" class="hx-stage" data-i="4" style="--c:#2A8284;">
+        <span class="n">05</span>
+        <span class="v" data-ar="الاستقرار" data-en="Stability">الاستقرار</span>
+        <span class="body"><em data-ar="الاستدامة والأمل" data-en="Sustainability and hope">الاستدامة والأمل</em><strong data-ar="الاستقرار" data-en="Stability">الاستقرار</strong><span class="d" data-ar="استدامة، ثقة، وأمل في المستقبل." data-en="Sustainability, confidence, and hope.">استدامة، ثقة، وأمل في المستقبل.</span></span>
+        <img src="brand/mark/mark-j5-cream.png" alt="" width="338" height="347">
+      </button>
     </div>
-  </div>
-</section>
-
-<!-- JOURNEY -->
-<section style="background:var(--cc-purple);color:var(--cc-cream);margin-top:36px;">
-  <div class="cc-wrap" style="padding-top:76px;padding-bottom:76px;">
-    <div style="text-align:center;max-width:660px;margin:0 auto;">
-      <span class="cc-lat-track" style="font-size:17px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--cc-gold-300);" data-ar="الرحلة المالية" data-en="A Cash Clinic Journey">الرحلة المالية</span>
-      <h2 style="font-size:clamp(28px,3.6vw,42px);font-weight:300;letter-spacing:-.01em;margin:14px 0 0;" data-ar="من التعقيد إلى الاستقرار" data-en="From complexity to stability">من التعقيد إلى الاستقرار</h2>
-      <p style="font-size:17px;line-height:1.7;color:var(--cc-purple-300);margin:16px 0 0;" data-ar="كل حالة مالية تبدأ متشابكة. نمشي معك خمس خطوات حتى تتحول الخيوط المتشابكة إلى خط واحد واضح." data-en="Every financial situation starts tangled. We walk five steps with you until the knots resolve into one clear line.">كل حالة مالية تبدأ متشابكة. نمشي معك خمس خطوات حتى تتحول الخيوط المتشابكة إلى خط واحد واضح.</p>
-    </div>
-    <div class="cc-journey-track">
-      <div style="--jc:var(--cc-purple-300);flex:1 1 0;min-width:150px;background:rgba(255,231,188,.05);border:1px solid rgba(255,231,188,.16);border-radius:var(--radius-lg);padding:26px 22px;position:relative;overflow:hidden;">
-        <div style="position:absolute;top:0;inset-inline-start:0;width:100%;height:4px;background:var(--jc);"></div>
-        <div style="width:38px;height:38px;border-radius:var(--radius-pill);background:var(--jc);color:var(--cc-purple);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:16px;">1</div>
-        <div style="font-size:21px;font-weight:500;margin-top:18px;" data-ar="التعقيد" data-en="Complexity">التعقيد</div>
-        <div style="font-size:14px;color:var(--cc-purple-300);margin-top:8px;line-height:1.6;" data-ar="التزامات متراكمة وصورة مالية غير واضحة." data-en="Accumulated obligations, an unclear financial picture.">التزامات متراكمة وصورة مالية غير واضحة.</div>
-      </div>
-      <div style="--jc:var(--cc-purple-300);flex:1 1 0;min-width:150px;background:rgba(255,231,188,.05);border:1px solid rgba(255,231,188,.16);border-radius:var(--radius-lg);padding:26px 22px;position:relative;overflow:hidden;">
-        <div style="position:absolute;top:0;inset-inline-start:0;width:100%;height:4px;background:var(--jc);"></div>
-        <div style="width:38px;height:38px;border-radius:var(--radius-pill);background:var(--jc);color:var(--cc-purple);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:16px;">2</div>
-        <div style="font-size:21px;font-weight:500;margin-top:18px;" data-ar="التحليل" data-en="Analysis">التحليل</div>
-        <div style="font-size:14px;color:var(--cc-purple-300);margin-top:8px;line-height:1.6;" data-ar="نجد المشكلة الحقيقية ونسميها بدقة." data-en="We find the real problem and name it precisely.">نجد المشكلة الحقيقية ونسميها بدقة.</div>
-      </div>
-      <div style="--jc:var(--cc-purple-300);flex:1 1 0;min-width:150px;background:rgba(255,231,188,.05);border:1px solid rgba(255,231,188,.16);border-radius:var(--radius-lg);padding:26px 22px;position:relative;overflow:hidden;">
-        <div style="position:absolute;top:0;inset-inline-start:0;width:100%;height:4px;background:var(--jc);"></div>
-        <div style="width:38px;height:38px;border-radius:var(--radius-pill);background:var(--jc);color:var(--cc-purple);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:16px;">3</div>
-        <div style="font-size:21px;font-weight:500;margin-top:18px;" data-ar="التنظيم" data-en="Organization">التنظيم</div>
-        <div style="font-size:14px;color:var(--cc-purple-300);margin-top:8px;line-height:1.6;" data-ar="نرتب الأولويات والأفكار في خطة واضحة." data-en="We sort priorities and ideas into a clear plan.">نرتب الأولويات والأفكار في خطة واضحة.</div>
-      </div>
-      <div style="--jc:var(--cc-purple-300);flex:1 1 0;min-width:150px;background:rgba(255,231,188,.05);border:1px solid rgba(255,231,188,.16);border-radius:var(--radius-lg);padding:26px 22px;position:relative;overflow:hidden;">
-        <div style="position:absolute;top:0;inset-inline-start:0;width:100%;height:4px;background:var(--jc);"></div>
-        <div style="width:38px;height:38px;border-radius:var(--radius-pill);background:var(--jc);color:var(--cc-purple);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:16px;">4</div>
-        <div style="font-size:21px;font-weight:500;margin-top:18px;" data-ar="الحل" data-en="Solution">الحل</div>
-        <div style="font-size:14px;color:var(--cc-purple-300);margin-top:8px;line-height:1.6;" data-ar="نرسم طريق الخروج خطوة بخطوة." data-en="We map the way out, step by step.">نرسم طريق الخروج خطوة بخطوة.</div>
-      </div>
-      <div style="--jc:var(--cc-purple-300);flex:1 1 0;min-width:150px;background:rgba(255,231,188,.05);border:1px solid rgba(255,231,188,.16);border-radius:var(--radius-lg);padding:26px 22px;position:relative;overflow:hidden;">
-        <div style="position:absolute;top:0;inset-inline-start:0;width:100%;height:4px;background:var(--jc);"></div>
-        <div style="width:38px;height:38px;border-radius:var(--radius-pill);background:var(--jc);color:var(--cc-purple);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:16px;">5</div>
-        <div style="font-size:21px;font-weight:500;margin-top:18px;" data-ar="الاستقرار" data-en="Stability">الاستقرار</div>
-        <div style="font-size:14px;color:var(--cc-purple-300);margin-top:8px;line-height:1.6;" data-ar="استدامة، ثقة، وأمل في المستقبل." data-en="Sustainability, confidence, and hope.">استدامة، ثقة، وأمل في المستقبل.</div>
-      </div>
+    <div class="hx-symnote">
+      <h3 data-ar="رحلة العميل داخل الشعار" data-en="The client's journey inside the symbol">رحلة العميل داخل الشعار</h3>
+      <p data-ar="وهي المراحل التي تمثل تجربة العميل الحقيقية، فالشركة لا تقدم حلا منفردا أو نصيحة عابرة، بل تقود العميل خلال رحلة متكاملة تساعده على فهم وضعه المالي واتخاذ قرارات أكثر كفاءة واستدامة." data-en="These are the stages that reflect the client's real experience. The clinic doesn't offer a one-off fix or passing advice... it guides the client through a complete journey that helps them understand their financial situation and make more efficient, sustainable decisions.">وهي المراحل التي تمثل تجربة العميل الحقيقية، فالشركة لا تقدم حلا منفردا أو نصيحة عابرة، بل تقود العميل خلال رحلة متكاملة تساعده على فهم وضعه المالي واتخاذ قرارات أكثر كفاءة واستدامة.</p>
     </div>
   </div>
 </section>
 
-<!-- SYMBOL MEANING -->
-<style>
-.cc-sym-track{display:flex;direction:ltr;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:10px 6px;margin-top:44px;}
-.cc-sym-note{max-width:70ch;margin:40px auto 0;text-align:center;font-size:15.5px;line-height:1.85;color:var(--cc-grey-700);}
-.cc-sym-step{flex:0 0 auto;width:160px;text-align:center;padding:8px 6px;}
-.cc-sym-step img{height:62px;width:auto;display:block;margin:0 auto 14px;}
-.cc-sym-step .t{font-size:19px;font-weight:500;color:var(--cc-ink);}
-.cc-sym-step .s{font-size:13.5px;color:var(--cc-grey-500);margin-top:5px;line-height:1.5;}
-.cc-sym-arrow{align-self:center;font-size:22px;color:var(--cc-purple-300);padding-top:22px;flex:0 0 auto;}
-@media(max-width:720px){.cc-sym-arrow{display:none;}.cc-sym-step{width:44%;}}
-</style>
-<section id="symbol">
-  <div class="cc-wrap" style="padding-top:76px;padding-bottom:64px;">
-    <div class="cc-sec-head">
-      <span class="cc-eyebrow" data-ar="الفكرة" data-en="The Idea">الفكرة</span>
-      <h2 class="cc-h2" data-ar="رحلة العميل داخل الشعار" data-en="The client's journey inside the symbol">رحلة العميل داخل الشعار</h2>
-      <p class="cc-lede" data-ar="لا يقتصر الرمز على كونه شكلا بصريا، بل يحكي قصة كاملة تبدأ من:" data-en="The symbol is more than a visual mark... it tells a complete story that begins with:">لا يقتصر الرمز على كونه شكلا بصريا، بل يحكي قصة كاملة تبدأ من:</p>
+<!-- THE THREE CLINICS: three doors, each in its own colour -->
+<section id="clinics" class="hx-clinics">
+  <div class="cc-wrap">
+    <div class="hx-head">
+      <span class="hx-label" data-ar="عياداتنا الثلاث" data-en="Our Three Clinics">عياداتنا الثلاث</span>
+      <h2 class="hx-h2" data-ar="اختر العيادة المناسبة لك" data-en="Choose the right clinic for you">اختر العيادة المناسبة لك</h2>
+      <p class="hx-sub" data-ar="كل عيادة لها استشاري متخصص ودعم مباشر عبر واتساب." data-en="Each clinic has a dedicated consultant and direct support on WhatsApp.">كل عيادة لها استشاري متخصص ودعم مباشر عبر واتساب.</p>
     </div>
-    <div class="cc-sym-track">
-      <div class="cc-sym-step"><img src="brand/mark/mark-j1.png" alt=""><div class="t" data-ar="التعقيد" data-en="Complexity">التعقيد</div><div class="s" data-ar="مرحلة المشكلة" data-en="The problem stage">مرحلة المشكلة</div></div>
-      <span class="cc-sym-arrow" data-ar="→" data-en="→">→</span>
-      <div class="cc-sym-step"><img src="brand/mark/mark-j2.png" alt=""><div class="t" data-ar="التحليل" data-en="Analysis">التحليل</div><div class="s" data-ar="العثور على المشكلة" data-en="Finding the problem">العثور على المشكلة</div></div>
-      <span class="cc-sym-arrow" data-ar="→" data-en="→">→</span>
-      <div class="cc-sym-step"><img src="brand/mark/mark-j3.png" alt=""><div class="t" data-ar="التنظيم" data-en="Organization">التنظيم</div><div class="s" data-ar="فرز الأفكار" data-en="Sorting ideas">فرز الأفكار</div></div>
-      <span class="cc-sym-arrow" data-ar="→" data-en="→">→</span>
-      <div class="cc-sym-step"><img src="brand/mark/mark-j4.png" alt=""><div class="t" data-ar="الحل" data-en="Solution">الحل</div><div class="s" data-ar="العثور على مخرج" data-en="Finding a way out">العثور على مخرج</div></div>
-      <span class="cc-sym-arrow" data-ar="→" data-en="→">→</span>
-      <div class="cc-sym-step"><img src="brand/mark/mark-j5.png" alt=""><div class="t" data-ar="الاستقرار" data-en="Stability">الاستقرار</div><div class="s" data-ar="الاستدامة والأمل" data-en="Sustainability and hope">الاستدامة والأمل</div></div>
-    </div>
-    <p class="cc-sym-note" data-ar="وهي المراحل التي تمثل تجربة العميل الحقيقية، فالشركة لا تقدم حلا منفردا أو نصيحة عابرة، بل تقود العميل خلال رحلة متكاملة تساعده على فهم وضعه المالي واتخاذ قرارات أكثر كفاءة واستدامة." data-en="These are the stages that reflect the client's real experience. The clinic doesn't offer a one-off fix or passing advice... it guides the client through a complete journey that helps them understand their financial situation and make more efficient, sustainable decisions.">وهي المراحل التي تمثل تجربة العميل الحقيقية، فالشركة لا تقدم حلا منفردا أو نصيحة عابرة، بل تقود العميل خلال رحلة متكاملة تساعده على فهم وضعه المالي واتخاذ قرارات أكثر كفاءة واستدامة.</p>
-  </div>
-</section>
-
-<!-- CLINICS -->
-<section id="clinics">
-  <div class="cc-wrap" style="padding-top:88px;padding-bottom:40px;">
-    <div class="cc-sec-head">
-      <span class="cc-eyebrow" data-ar="عياداتنا الثلاث" data-en="Our Three Clinics">عياداتنا الثلاث</span>
-      <h2 class="cc-h2" data-ar="اختر العيادة المناسبة لك" data-en="Choose the right clinic for you">اختر العيادة المناسبة لك</h2>
-      <p class="cc-lede" data-ar="كل عيادة لها استشاري متخصص ودعم مباشر عبر واتساب." data-en="Each clinic has a dedicated consultant and direct support on WhatsApp.">كل عيادة لها استشاري متخصص ودعم مباشر عبر واتساب.</p>
-      <div style="margin-top:26px;">
-        <button type="button" data-quiz-open class="cc-btn cc-btn-quiz" style="font-size:15.5px;padding:14px 28px;">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          <span data-ar="مو متأكد أي عيادة تناسبك؟ ابدأ الاختبار" data-en="Not sure which clinic fits? Take the quiz">مو متأكد أي عيادة تناسبك؟ ابدأ الاختبار</span>
-        </button>
-      </div>
-    </div>
-    <div class="cc-clinics-grid">
-      <!-- Cash Nas -->
-      <a class="cc-clinic" href="clinics/cash-nas.html" style="--accent:#505632;--accent-soft:#CFD1AB;">
-        <div style="display:flex;align-items:center;gap:18px;">
-          <div style="width:76px;height:76px;border-radius:var(--radius-lg);background:var(--accent-soft);display:flex;align-items:center;justify-content:center;flex:none;">
-            <img src="brand/nas-logo.png" alt="" width="52" height="52">
-          </div>
-          <div>
-            <div style="font-size:13px;font-weight:600;letter-spacing:.03em;color:var(--accent);" data-ar="الاستقرار المالي للأفراد" data-en="Personal Financial Stability">الاستقرار المالي للأفراد</div>
-            <h3 style="font-size:27px;font-weight:500;margin:4px 0 0;color:var(--cc-ink);">Cash Nas</h3>
-          </div>
-        </div>
-        <p style="font-size:15.5px;line-height:1.7;color:var(--cc-grey-700);margin:22px 0 0;" data-ar="عيادة الاستقرار المالي للأفراد. لكل وضع مالي خطته المصممة له." data-en="The personal financial stability clinic. Every financial situation has its own tailored plan.">عيادة الاستقرار المالي للأفراد. لكل وضع مالي خطته المصممة له.</p>
-        <div class="cc-arrow-cta" style="display:inline-flex;align-items:center;gap:9px;margin-top:22px;font-size:15.5px;font-weight:600;color:var(--accent);white-space:nowrap;">
-          <span data-ar="اكتشف العيادة" data-en="Explore the clinic">اكتشف العيادة</span>
-          <span class="cc-arrow" data-ar="←" data-en="→">←</span>
-        </div>
+    <div class="hx-doors">
+      <a class="hx-door" href="clinics/cash-nas.html" style="--c:#505632;--soft:#CFD1AB;">
+        <img class="hx-door-mark" src="brand/mark/mark-cream.png" alt="" width="540" height="540">
+        <span class="hx-door-logo"><img src="brand/nas-logo.png" alt="" width="46" height="46"></span>
+        <small data-ar="الاستقرار المالي للأفراد" data-en="Personal Financial Stability">الاستقرار المالي للأفراد</small>
+        <h3>Cash Nas</h3>
+        <p data-ar="عيادة الاستقرار المالي للأفراد. لكل وضع مالي خطته المصممة له." data-en="The personal financial stability clinic. Every financial situation has its own tailored plan.">عيادة الاستقرار المالي للأفراد. لكل وضع مالي خطته المصممة له.</p>
+        <span class="hx-door-who"><img src="assets/img/ghaliya-blob.jpg" alt="" width="44" height="44"><img src="assets/img/sara-blob.jpg" alt="" width="44" height="44"><span data-ar="غالية النويف · سارة الهندي" data-en="Ghaliya Al-Nuwaif · Sara Al-Hindi">غالية النويف · سارة الهندي</span></span>
+        <span class="hx-door-go"><span data-ar="اكتشف العيادة" data-en="Explore the clinic">اكتشف العيادة</span><i class="cc-arrow" data-ar="←" data-en="→">←</i></span>
       </a>
-      <!-- Cash Invest -->
-      <a class="cc-clinic" href="clinics/cash-invest.html" style="--accent:#962E37;--accent-soft:#FDE5E9;">
-        <div style="display:flex;align-items:center;gap:18px;">
-          <div style="width:76px;height:76px;border-radius:var(--radius-lg);background:var(--accent-soft);display:flex;align-items:center;justify-content:center;flex:none;">
-            <img src="brand/invest-logo.png" alt="" width="52" height="52">
-          </div>
-          <div>
-            <div style="font-size:13px;font-weight:600;letter-spacing:.03em;color:var(--accent);" data-ar="الاستثمار والذهب" data-en="Investment &amp; Gold">الاستثمار والذهب</div>
-            <h3 style="font-size:27px;font-weight:500;margin:4px 0 0;color:var(--cc-ink);">Cash Invest</h3>
-          </div>
-        </div>
-        <p style="font-size:15.5px;line-height:1.7;color:var(--cc-grey-700);margin:22px 0 0;" data-ar="عيادة الاستثمار والتخطيط الاستثماري للأفراد. نحوّل أموالك إلى استثمار واضح ومدروس يناسب وضعك وأهدافك." data-en="The investment and financial-planning clinic for individuals. We turn your money into clear, considered investing that fits your situation and goals.">عيادة الاستثمار والتخطيط الاستثماري للأفراد. نحوّل أموالك إلى استثمار واضح ومدروس يناسب وضعك وأهدافك.</p>
-        <div class="cc-arrow-cta" style="display:inline-flex;align-items:center;gap:9px;margin-top:22px;font-size:15.5px;font-weight:600;color:var(--accent);white-space:nowrap;">
-          <span data-ar="اكتشف العيادة" data-en="Explore the clinic">اكتشف العيادة</span>
-          <span class="cc-arrow" data-ar="←" data-en="→">←</span>
-        </div>
+      <a class="hx-door" href="clinics/cash-invest.html" style="--c:#962E37;--soft:#FDE5E9;">
+        <img class="hx-door-mark" src="brand/mark/mark-cream.png" alt="" width="540" height="540">
+        <span class="hx-door-logo"><img src="brand/invest-logo.png" alt="" width="46" height="46"></span>
+        <small data-ar="الاستثمار والذهب" data-en="Investment &amp; Gold">الاستثمار والذهب</small>
+        <h3>Cash Invest</h3>
+        <p data-ar="عيادة الاستثمار والتخطيط الاستثماري للأفراد. نحوّل أموالك إلى استثمار واضح ومدروس يناسب وضعك وأهدافك." data-en="The investment and financial-planning clinic for individuals. We turn your money into clear, considered investing that fits your situation and goals.">عيادة الاستثمار والتخطيط الاستثماري للأفراد. نحوّل أموالك إلى استثمار واضح ومدروس يناسب وضعك وأهدافك.</p>
+        <span class="hx-door-who"><img src="assets/img/sara-blob.jpg" alt="" width="44" height="44"><img src="assets/img/aziz-blob.jpg" alt="" width="44" height="44"><span data-ar="سارة الهندي · عبدالعزيز الدليمي" data-en="Sara Al-Hindi · Abdulaziz Al-Dulaimi">سارة الهندي · عبدالعزيز الدليمي</span></span>
+        <span class="hx-door-go"><span data-ar="اكتشف العيادة" data-en="Explore the clinic">اكتشف العيادة</span><i class="cc-arrow" data-ar="←" data-en="→">←</i></span>
       </a>
-      <!-- Cash Riyada -->
-      <a class="cc-clinic" href="clinics/cash-riyada.html" style="--accent:#2F8789;--accent-soft:#D6EAF2;">
-        <div style="display:flex;align-items:center;gap:18px;">
-          <div style="width:76px;height:76px;border-radius:var(--radius-lg);background:var(--accent-soft);display:flex;align-items:center;justify-content:center;flex:none;">
-            <img src="brand/riyada-logo.png" alt="" width="52" height="52">
-          </div>
-          <div>
-            <div style="font-size:13px;font-weight:600;letter-spacing:.03em;color:var(--accent);" data-ar="استشارات الأعمال" data-en="Business Consulting">استشارات الأعمال</div>
-            <h3 style="font-size:27px;font-weight:500;margin:4px 0 0;color:var(--cc-ink);">Cash Riyada</h3>
-          </div>
-        </div>
-        <p style="font-size:15.5px;line-height:1.7;color:var(--cc-grey-700);margin:22px 0 0;" data-ar="عيادة الاستشارات المالية للشركات والمشاريع. من فكرة التأسيس، للإنقاذ والتعثر، للتوسع والنمو." data-en="The financial advisory clinic for companies and projects. From the first idea, through rescue and turnaround, to expansion and growth.">عيادة الاستشارات المالية للشركات والمشاريع. من فكرة التأسيس، للإنقاذ والتعثر، للتوسع والنمو.</p>
-        <div class="cc-arrow-cta" style="display:inline-flex;align-items:center;gap:9px;margin-top:22px;font-size:15.5px;font-weight:600;color:var(--accent);white-space:nowrap;">
-          <span data-ar="اكتشف العيادة" data-en="Explore the clinic">اكتشف العيادة</span>
-          <span class="cc-arrow" data-ar="←" data-en="→">←</span>
-        </div>
+      <a class="hx-door" href="clinics/cash-riyada.html" style="--c:#2F8789;--soft:#D6EAF2;">
+        <img class="hx-door-mark" src="brand/mark/mark-cream.png" alt="" width="540" height="540">
+        <span class="hx-door-logo"><img src="brand/riyada-logo.png" alt="" width="46" height="46"></span>
+        <small data-ar="استشارات الأعمال" data-en="Business Consulting">استشارات الأعمال</small>
+        <h3>Cash Riyada</h3>
+        <p data-ar="عيادة الاستشارات المالية للشركات والمشاريع. من فكرة التأسيس، للإنقاذ والتعثر، للتوسع والنمو." data-en="The financial advisory clinic for companies and projects. From the first idea, through rescue and turnaround, to expansion and growth.">عيادة الاستشارات المالية للشركات والمشاريع. من فكرة التأسيس، للإنقاذ والتعثر، للتوسع والنمو.</p>
+        <span class="hx-door-who"><img src="assets/img/ghaliya-blob.jpg" alt="" width="44" height="44"><span data-ar="غالية النويف" data-en="Ghaliya Al-Nuwaif">غالية النويف</span></span>
+        <span class="hx-door-go"><span data-ar="اكتشف العيادة" data-en="Explore the clinic">اكتشف العيادة</span><i class="cc-arrow" data-ar="←" data-en="→">←</i></span>
+      </a>
+    </div>
+    <div class="hx-quizrow">
+      <button type="button" data-quiz-open class="hx-btn ghost"><span data-ar="مو متأكد أي عيادة تناسبك؟ ابدأ الاختبار" data-en="Not sure which clinic fits? Take the quiz">مو متأكد أي عيادة تناسبك؟ ابدأ الاختبار</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- THE CONSULTANTS -->
+<section id="consultants" class="hx-people">
+  <div class="cc-wrap">
+    <div class="hx-head">
+      <span class="hx-label" data-ar="فريق الاستشاريين" data-en="Consultant Team">فريق الاستشاريين</span>
+      <h2 class="hx-h2" data-ar="استشاريون معتمدون لخدمتك" data-en="Certified consultants at your service">استشاريون معتمدون لخدمتك</h2>
+      <p class="hx-sub" data-ar="كل استشاري متخصص في عيادة معينة. اختر من تشاء وتواصل معه مباشرة." data-en="Each consultant specializes in a specific clinic. Choose anyone and reach them directly.">كل استشاري متخصص في عيادة معينة. اختر من تشاء وتواصل معه مباشرة.</p>
+    </div>
+    <div class="hx-team">
+      <a class="hx-person" href="consultants/ghaliya.html">
+        <span class="hx-ph"><img src="assets/img/ghaliya-cut.webp" alt="" loading="lazy" width="820" height="800"></span>
+        <span class="hx-chips"><i style="--c:#505632;">Cash Nas</i><i style="--c:#2F8789;">Cash Riyada</i></span>
+        <strong data-ar="غالية النويف" data-en="Ghaliya Al-Nuwaif">غالية النويف</strong>
+        <em data-ar="المدير التنفيذي • استشاري الأوضاع المالية للأفراد" data-en="CEO • Personal Finance Consultant">المدير التنفيذي • استشاري الأوضاع المالية للأفراد</em>
+      </a>
+      <a class="hx-person" href="consultants/sara.html">
+        <span class="hx-ph"><img src="assets/img/sara-cut.webp" alt="" loading="lazy" width="820" height="800"></span>
+        <span class="hx-chips"><i style="--c:#505632;">Cash Nas</i><i style="--c:#962E37;">Cash Invest</i></span>
+        <strong data-ar="سارة الهندي" data-en="Sara Al-Hindi">سارة الهندي</strong>
+        <em data-ar="استشارية السلوكيات المالية والاستثمار" data-en="Financial Behavior &amp; Investment Consultant">استشارية السلوكيات المالية والاستثمار</em>
+      </a>
+      <a class="hx-person" href="consultants/aziz.html">
+        <span class="hx-ph"><img src="assets/img/aziz-cut.webp" alt="" loading="lazy" width="820" height="800"></span>
+        <span class="hx-chips"><i style="--c:#962E37;">Cash Invest</i></span>
+        <strong data-ar="عبدالعزيز الدليمي" data-en="Abdulaziz Al-Dulaimi">عبدالعزيز الدليمي</strong>
+        <em data-ar="مستشار التخطيط المالي وإدارة الثروات" data-en="Financial Planning &amp; Wealth Management Consultant">مستشار التخطيط المالي وإدارة الثروات</em>
       </a>
     </div>
   </div>
 </section>
 
-<!-- NEWSLETTER -->
+<!-- DISCOVER: the rest of what the site holds, as five blocks of colour -->
+<section id="discover" class="hx-disc">
+  <div class="cc-wrap">
+    <div class="hx-head">
+      <span class="hx-label" data-ar="اكتشف" data-en="Explore">اكتشف</span>
+      <h2 class="hx-h2" data-ar="كل اللي عندنا .. بمكان واحد" data-en="Everything we offer, in one place">كل اللي عندنا .. بمكان واحد</h2>
+    </div>
+    <div class="hx-bento">
+      <button type="button" class="hx-tile t1" data-quiz-open><small data-ar="الاختبارات" data-en="Quizzes">الاختبارات</small><strong data-ar="أي اختبار يناسبك؟" data-en="Which quiz fits you?">أي اختبار يناسبك؟</strong><span data-ar="اختر الاختبار حسب وضعك، وخذ نتيجتك خلال دقائق." data-en="Pick the quiz that matches your situation and get your result in minutes.">اختر الاختبار حسب وضعك، وخذ نتيجتك خلال دقائق.</span><i class="go" aria-hidden="true"></i></button>
+      <a class="hx-tile t2" href="courses/index.html"><small data-ar="اللقاءات والورش" data-en="Events &amp; Workshops">اللقاءات والورش</small><strong data-ar="برامج عملية تبني فيها وعيك وعاداتك المالية" data-en="Hands-on programmes that build your money awareness and habits">برامج عملية تبني فيها وعيك وعاداتك المالية</strong><i class="go" aria-hidden="true"></i></a>
+      <a class="hx-tile t3" href="books/index.html"><small data-ar="الكتيّبات" data-en="Booklets">الكتيّبات</small><strong data-ar="اقرأ، عبّي، وطلّع خطتك بيدك" data-en="Read, fill in, and draw up your plan yourself">اقرأ، عبّي، وطلّع خطتك بيدك</strong><i class="go" aria-hidden="true"></i></a>
+      <a class="hx-tile t4" href="digital/index.html"><small data-ar="المنتجات الرقمية" data-en="Digital">المنتجات الرقمية</small><strong data-ar="أدوات تشتغل معاك، مو بس تقراها" data-en="Tools that work with you, not just for reading">أدوات تشتغل معاك، مو بس تقراها</strong><i class="go" aria-hidden="true"></i></a>
+      <a class="hx-tile t5" href="newsletters/index.html"><small data-ar="نشراتنا" data-en="Newsletters">نشراتنا</small><strong data-ar="كل نشرة أرسلناها، تقدر تقراها هني" data-en="Every newsletter we have sent, to read here">كل نشرة أرسلناها، تقدر تقراها هني</strong><i class="go" aria-hidden="true"></i></a>
+    </div>
+  </div>
+</section>
+
+<div class="hx-light">
+<!-- VIDEOS (27 Nov 2026): the three newest; the list lives in assets/js/videos.js -->
+<section id="videos" data-cc-videos-section>
+  <div class="cc-wrap" style="padding-top:72px;padding-bottom:8px;">
+    <div class="cc-sec-head">
+      <span class="cc-eyebrow" data-ar="فيديوهات" data-en="Videos">فيديوهات</span>
+      <h2 class="cc-h2" data-ar="اسمعها من استشاريينا" data-en="Hear it from our consultants">اسمعها من استشاريينا</h2>
+      <p class="cc-lede" data-ar="فيديوهات استشاريين كاش كلينك عن الفلوس والصحة المالية — شغّلها من هني." data-en="Videos by Cash Clinic's consultants on money and financial wellness — play them right here.">فيديوهات استشاريين كاش كلينك عن الفلوس والصحة المالية — شغّلها من هني.</p>
+    </div>
+    <div class="ccv-grid" data-cc-videos data-limit="3"></div>
+    <div style="text-align:center;margin-top:30px;">
+      <a class="cc-btn cc-btn-ghost" href="videos/index.html" style="font-size:16px;padding:14px 28px;" data-ar="شوف كل الفيديوهات" data-en="See all videos">شوف كل الفيديوهات</a>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- HOW IT WORKS: four steps on one line -->
+<section id="how" class="hx-how">
+  <div class="cc-wrap">
+    <div class="hx-head">
+      <span class="hx-label" data-ar="كيف نعمل" data-en="How It Works">كيف نعمل</span>
+      <h2 class="hx-h2" data-ar="4 خطوات للحصول على استشارتك" data-en="4 steps to your consultation">4 خطوات للحصول على استشارتك</h2>
+    </div>
+    <ol class="hx-steps" id="hxSteps">
+      <li><span class="n">1</span><h3 data-ar="اختر عيادتك" data-en="Choose Your Clinic">اختر عيادتك</h3><p data-ar="حدد العيادة الأنسب لاحتياجك من بين عياداتنا الثلاث." data-en="Pick the clinic that best fits your needs from our three.">حدد العيادة الأنسب لاحتياجك من بين عياداتنا الثلاث.</p></li>
+      <li><span class="n">2</span><h3 data-ar="خذ اختبارك" data-en="Take Your Quiz">خذ اختبارك</h3><p data-ar="جاوب على اختبار قصير يكشف وضعك المالي ويوجهك للحل المناسب لك." data-en="Take a short quiz that reveals where you stand and points you to the right fit.">جاوب على اختبار قصير يكشف وضعك المالي ويوجهك للحل المناسب لك.</p></li>
+      <li><span class="n">3</span><h3 data-ar="خذ كتيبك" data-en="Take Your Booklet">خذ كتيبك</h3><p data-ar="احصل على الكتيب المالي المناسب لعيادتك، يعطيك أساس واضح تبدأ منه." data-en="Get the financial booklet matched to your clinic, a clear foundation to start from.">احصل على الكتيب المالي المناسب لعيادتك، يعطيك أساس واضح تبدأ منه.</p></li>
+      <li><span class="n">4</span><h3 data-ar="احصل على استشارتك" data-en="Get Your Consultation">احصل على استشارتك</h3><p data-ar="جلسة فيديو أو حضوري مع الاستشاري في الموعد المحدد." data-en="Video or in-person session with the consultant at your time.">جلسة فيديو أو حضوري مع الاستشاري في الموعد المحدد.</p></li>
+    </ol>
+  </div>
+</section>
+
 <!-- عيادتي: where clients sign up and see everything they got from us -->
 <section class="cc-clinicband" id="myclinic">
   <div class="cc-clinicband-in">
@@ -265,107 +521,16 @@
   </div>
 </section>
 
-<!-- CONSULTANTS -->
-<section id="consultants" style="background:var(--cc-purple);color:var(--cc-cream);">
-  <div class="cc-wrap" style="padding-top:60px;padding-bottom:40px;">
-    <div class="cc-sec-head">
-      <span class="cc-eyebrow" style="color:var(--cc-teal-300);" data-ar="فريق الاستشاريين" data-en="Consultant Team">فريق الاستشاريين</span>
-      <h2 class="cc-h2" style="color:var(--cc-cream);" data-ar="استشاريون معتمدون لخدمتك" data-en="Certified consultants at your service">استشاريون معتمدون لخدمتك</h2>
-      <p class="cc-lede" style="color:var(--cc-purple-300);" data-ar="كل استشاري متخصص في عيادة معينة. اختر من تشاء وتواصل معه مباشرة." data-en="Each consultant specializes in a specific clinic. Choose anyone and reach them directly.">كل استشاري متخصص في عيادة معينة. اختر من تشاء وتواصل معه مباشرة.</p>
-    </div>
-    <div class="cc-consultants-grid">
-      <!-- Ghaliya -->
-      <a class="cc-consultant" href="consultants/ghaliya.html">
-        <div style="width:100%;aspect-ratio:1/1;background:transparent;border-radius:var(--radius-xl);overflow:hidden;display:flex;align-items:center;justify-content:center;"><img src="assets/img/ghaliya-blob.jpg" alt="" style="width:100%;height:100%;object-fit:contain;display:block;"></div>
-        <div style="margin-top:6px;">
-          <span style="display:inline-block;font-size:12px;font-weight:600;color:var(--cc-white);background:#505632;padding:4px 12px;border-radius:var(--radius-pill);">Cash Nas</span>
-          <span style="display:inline-block;font-size:12px;font-weight:600;color:var(--cc-white);background:#2F8789;padding:4px 12px;border-radius:var(--radius-pill);">Cash Riyada</span>
-          <div style="font-size:19px;font-weight:500;margin-top:11px;color:var(--cc-cream);" data-ar="غالية النويف" data-en="Ghaliya Al-Nuwaif">غالية النويف</div>
-          <div style="font-size:13.5px;color:var(--cc-purple-300);margin-top:5px;line-height:1.5;" data-ar="المدير التنفيذي • استشاري الأوضاع المالية للأفراد" data-en="CEO • Personal Finance Consultant">المدير التنفيذي • استشاري الأوضاع المالية للأفراد</div>
-        </div>
-      </a>
-      <!-- Sara -->
-      <a class="cc-consultant" href="consultants/sara.html">
-        <div style="width:100%;aspect-ratio:1/1;background:transparent;border-radius:var(--radius-xl);overflow:hidden;display:flex;align-items:center;justify-content:center;"><img src="assets/img/sara-blob.jpg" alt="" style="width:100%;height:100%;object-fit:contain;display:block;"></div>
-        <div style="margin-top:6px;">
-          <span style="display:inline-block;font-size:12px;font-weight:600;color:var(--cc-white);background:#505632;padding:4px 12px;border-radius:var(--radius-pill);">Cash Nas</span>
-          <span style="display:inline-block;font-size:12px;font-weight:600;color:var(--cc-white);background:#962E37;padding:4px 12px;border-radius:var(--radius-pill);">Cash Invest</span>
-          <div style="font-size:19px;font-weight:500;margin-top:11px;color:var(--cc-cream);" data-ar="سارة الهندي" data-en="Sara Al-Hindi">سارة الهندي</div>
-          <div style="font-size:13.5px;color:var(--cc-purple-300);margin-top:5px;line-height:1.5;" data-ar="استشارية السلوكيات المالية والاستثمار" data-en="Financial Behavior &amp; Investment Consultant">استشارية السلوكيات المالية والاستثمار</div>
-        </div>
-      </a>
-      <!-- Abdulaziz (23 Nov 2026) -->
-      <a class="cc-consultant" href="consultants/aziz.html">
-        <div style="width:100%;aspect-ratio:1/1;background:transparent;border-radius:var(--radius-xl);overflow:hidden;display:flex;align-items:center;justify-content:center;"><img src="assets/img/aziz-blob.jpg" alt="" style="width:100%;height:100%;object-fit:contain;display:block;"></div>
-        <div style="margin-top:6px;">
-          <span style="display:inline-block;font-size:12px;font-weight:600;color:var(--cc-white);background:#962E37;padding:4px 12px;border-radius:var(--radius-pill);">Cash Invest</span>
-          <div style="font-size:19px;font-weight:500;margin-top:11px;color:var(--cc-cream);" data-ar="عبدالعزيز الدليمي" data-en="Abdulaziz Al-Dulaimi">عبدالعزيز الدليمي</div>
-          <div style="font-size:13.5px;color:var(--cc-purple-300);margin-top:5px;line-height:1.5;" data-ar="مستشار التخطيط المالي وإدارة الثروات" data-en="Financial Planning &amp; Wealth Management Consultant">مستشار التخطيط المالي وإدارة الثروات</div>
-        </div>
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- VIDEOS (27 Nov 2026): the three newest; the list lives in assets/js/videos.js -->
-<section id="videos" data-cc-videos-section>
-  <div class="cc-wrap" style="padding-top:72px;padding-bottom:8px;">
-    <div class="cc-sec-head">
-      <span class="cc-eyebrow" data-ar="فيديوهات" data-en="Videos">فيديوهات</span>
-      <h2 class="cc-h2" data-ar="اسمعها من استشاريينا" data-en="Hear it from our consultants">اسمعها من استشاريينا</h2>
-      <p class="cc-lede" data-ar="فيديوهات استشاريين كاش كلينك عن الفلوس والصحة المالية — شغّلها من هني." data-en="Videos by Cash Clinic's consultants on money and financial wellness — play them right here.">فيديوهات استشاريين كاش كلينك عن الفلوس والصحة المالية — شغّلها من هني.</p>
-    </div>
-    <div class="ccv-grid" data-cc-videos data-limit="3"></div>
-    <div style="text-align:center;margin-top:30px;">
-      <a class="cc-btn cc-btn-ghost" href="videos/index.html" style="font-size:16px;padding:14px 28px;" data-ar="شوف كل الفيديوهات" data-en="See all videos">شوف كل الفيديوهات</a>
-    </div>
-  </div>
-</section>
-
-<!-- HOW IT WORKS -->
-<section id="how" style="background:var(--cc-purple-050);margin-top:56px;">
-  <div class="cc-wrap" style="padding-top:80px;padding-bottom:80px;">
-    <div class="cc-sec-head">
-      <span class="cc-eyebrow" data-ar="كيف نعمل" data-en="How It Works">كيف نعمل</span>
-      <h2 class="cc-h2" data-ar="4 خطوات للحصول على استشارتك" data-en="4 steps to your consultation">4 خطوات للحصول على استشارتك</h2>
-    </div>
-    <div class="cc-how-grid">
-      <div style="background:var(--cc-white);border-radius:var(--radius-xl);padding:30px 26px;box-shadow:var(--shadow-sm);">
-        <div style="width:44px;height:44px;border-radius:var(--radius-pill);background:var(--cc-purple);color:var(--cc-cream);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;">1</div>
-        <h3 style="font-size:19px;font-weight:500;margin:18px 0 0;color:var(--cc-ink);" data-ar="اختر عيادتك" data-en="Choose Your Clinic">اختر عيادتك</h3>
-        <p style="font-size:15.5px;line-height:1.7;color:var(--cc-grey-700);margin:9px 0 0;" data-ar="حدد العيادة الأنسب لاحتياجك من بين عياداتنا الثلاث." data-en="Pick the clinic that best fits your needs from our three.">حدد العيادة الأنسب لاحتياجك من بين عياداتنا الثلاث.</p>
-      </div>
-      <div style="background:var(--cc-white);border-radius:var(--radius-xl);padding:30px 26px;box-shadow:var(--shadow-sm);">
-        <div style="width:44px;height:44px;border-radius:var(--radius-pill);background:var(--cc-purple);color:var(--cc-cream);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;">2</div>
-        <h3 style="font-size:19px;font-weight:500;margin:18px 0 0;color:var(--cc-ink);" data-ar="خذ اختبارك" data-en="Take Your Quiz">خذ اختبارك</h3>
-        <p style="font-size:15.5px;line-height:1.7;color:var(--cc-grey-700);margin:9px 0 0;" data-ar="جاوب على اختبار قصير يكشف وضعك المالي ويوجهك للحل المناسب لك." data-en="Take a short quiz that reveals where you stand and points you to the right fit.">جاوب على اختبار قصير يكشف وضعك المالي ويوجهك للحل المناسب لك.</p>
-      </div>
-      <div style="background:var(--cc-white);border-radius:var(--radius-xl);padding:30px 26px;box-shadow:var(--shadow-sm);">
-        <div style="width:44px;height:44px;border-radius:var(--radius-pill);background:var(--cc-purple);color:var(--cc-cream);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;">3</div>
-        <h3 style="font-size:19px;font-weight:500;margin:18px 0 0;color:var(--cc-ink);" data-ar="خذ كتيبك" data-en="Take Your Booklet">خذ كتيبك</h3>
-        <p style="font-size:15.5px;line-height:1.7;color:var(--cc-grey-700);margin:9px 0 0;" data-ar="احصل على الكتيب المالي المناسب لعيادتك، يعطيك أساس واضح تبدأ منه." data-en="Get the financial booklet matched to your clinic, a clear foundation to start from.">احصل على الكتيب المالي المناسب لعيادتك، يعطيك أساس واضح تبدأ منه.</p>
-      </div>
-      <div style="background:var(--cc-white);border-radius:var(--radius-xl);padding:30px 26px;box-shadow:var(--shadow-sm);">
-        <div style="width:44px;height:44px;border-radius:var(--radius-pill);background:var(--cc-purple);color:var(--cc-cream);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;">4</div>
-        <h3 style="font-size:19px;font-weight:500;margin:18px 0 0;color:var(--cc-ink);" data-ar="احصل على استشارتك" data-en="Get Your Consultation">احصل على استشارتك</h3>
-        <p style="font-size:15.5px;line-height:1.7;color:var(--cc-grey-700);margin:9px 0 0;" data-ar="جلسة فيديو أو حضوري مع الاستشاري في الموعد المحدد." data-en="Video or in-person session with the consultant at your time.">جلسة فيديو أو حضوري مع الاستشاري في الموعد المحدد.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- CTA -->
-<section id="book-cta">
-  <div class="cc-wrap" style="padding-top:88px;padding-bottom:88px;">
-    <div style="position:relative;overflow:hidden;background:linear-gradient(120deg,var(--cc-purple),var(--cc-teal-700));border-radius:var(--radius-xl);padding:66px 40px;text-align:center;">
-      <img src="brand/mark/mark-cream.png" width="120" height="120" alt="" style="position:absolute;inset-inline-end:-18px;bottom:-18px;opacity:.12;">
-      <h2 style="font-size:clamp(28px,3.6vw,44px);font-weight:300;color:var(--cc-cream);margin:0;letter-spacing:-.01em;" data-ar="جاهز تبدأ رحلتك؟" data-en="Ready to start your journey?">جاهز تبدأ رحلتك؟</h2>
-      <p style="font-size:18px;line-height:1.7;color:var(--cc-purple-100);margin:16px auto 0;max-width:52ch;" data-ar="تواصل معنا اليوم وخذ الخطوة الأولى نحو صحة مالية أفضل." data-en="Reach out today and take the first step toward better financial health.">تواصل معنا اليوم وخذ الخطوة الأولى نحو صحة مالية أفضل.</p>
-      <a class="cc-btn cc-btn-wa wa" data-wa-msg="السلام عليكم، أبي أستفسر عن خدمات عيادة كاش كلينك" href="https://wa.me/96522260820" style="margin-top:30px;font-size:17px;padding:16px 32px;">
+<!-- CTA: the last word, said as large as the first -->
+<section id="book-cta" class="hx-cta">
+  <img class="hx-cta-art" src="brand/elements/tangle-line-cream.png" alt="" width="560" height="1033">
+  <div class="cc-wrap">
+    <h2 data-ar="جاهز تبدأ رحلتك؟" data-en="Ready to start your journey?">جاهز تبدأ رحلتك؟</h2>
+    <p data-ar="تواصل معنا اليوم وخذ الخطوة الأولى نحو صحة مالية أفضل." data-en="Reach out today and take the first step toward better financial health.">تواصل معنا اليوم وخذ الخطوة الأولى نحو صحة مالية أفضل.</p>
+    <a class="cc-btn cc-btn-wa wa" data-wa-msg="السلام عليكم، أبي أستفسر عن خدمات عيادة كاش كلينك" href="https://wa.me/96522260820" style="margin-top:30px;font-size:17px;padding:16px 32px;">
         <svg class="cc-wa-ico" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.04 4C9.9 4 4.92 8.98 4.92 15.12c0 2.02.53 3.98 1.55 5.72L4 28l7.34-1.92a11.1 11.1 0 0 0 4.7 1.05h.01c6.14 0 11.12-4.98 11.12-11.12C27.17 8.98 22.18 4 16.04 4Zm0 20.3h-.01a9.2 9.2 0 0 1-4.69-1.28l-.34-.2-3.9 1.02 1.04-3.8-.22-.35a9.17 9.17 0 0 1-1.4-4.9c0-5.08 4.13-9.2 9.22-9.2 2.46 0 4.77.96 6.51 2.7a9.14 9.14 0 0 1 2.7 6.51c0 5.08-4.13 9.2-9.22 9.2Zm5.05-6.89c-.28-.14-1.64-.81-1.89-.9-.25-.09-.43-.14-.61.14-.18.28-.7.9-.86 1.08-.16.18-.32.2-.6.07-.28-.14-1.17-.43-2.22-1.37-.82-.73-1.38-1.63-1.54-1.91-.16-.28-.02-.43.12-.57.13-.13.28-.32.42-.48.14-.16.18-.28.28-.46.09-.18.05-.35-.02-.49-.07-.14-.61-1.48-.84-2.02-.22-.53-.45-.46-.61-.47l-.52-.01c-.18 0-.47.07-.72.35-.25.28-.95.93-.95 2.27 0 1.34.97 2.63 1.11 2.81.14.18 1.9 2.9 4.6 4.06.64.28 1.14.44 1.53.57.64.2 1.23.17 1.69.1.52-.08 1.64-.67 1.87-1.32.23-.65.23-1.2.16-1.32-.07-.12-.25-.19-.53-.33Z"/></svg>
         <span data-ar="تواصل معنا" data-en="Talk to us">تواصل معنا</span>
       </a>
-    </div>
   </div>
 </section>
 
@@ -480,6 +645,112 @@
 <script src="assets/js/email-typo.js"></script>
 <script src="assets/js/nav.js"></script>
 <script src="assets/js/i18n.js"></script>
+<script>
+/* ================= 7 Dec 2026: the home page's motion ================= */
+(function(){
+  var $=function(s){return document.querySelector(s);}, $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
+  var calm=window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
+  var inView=function(el,ratio,fn){ if(!el) return; if(!("IntersectionObserver" in window)){ fn(); return; }
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ io.disconnect(); fn(); } }); },{threshold:ratio}); io.observe(el); };
+
+  /* the first screen plays its entrance once the event pop-up (when there is one) is closed */
+  var hero=$("#top"), line=$("#hxLine");
+  if(!calm){
+    hero.classList.add("hx-hold");
+    var ready=function(){                      /* the pop-up's own script has run by now */
+      var ad=document.getElementById("ccAd");
+      var seen=function(){ if(!ad || !ad.classList.contains("is-open")) hero.classList.remove("hx-hold"); };
+      if(ad && "MutationObserver" in window) new MutationObserver(seen).observe(ad,{attributes:true,attributeFilter:["class"]});
+      seen();
+    };
+    if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",ready); else ready();
+    setTimeout(function(){ hero.classList.remove("hx-hold"); },12000);   /* never held for long */
+  }
+
+  /* the line leans a little toward the pointer — a mouse only */
+  if(!calm && window.matchMedia && matchMedia("(hover:hover) and (pointer:fine)").matches){
+    hero.addEventListener("pointermove",function(e){ var r=hero.getBoundingClientRect();
+      line.style.setProperty("--px",(((e.clientX-r.left)/r.width-.5)*-26).toFixed(1)+"px");
+      line.style.setProperty("--py",(((e.clientY-r.top)/r.height-.5)*-18).toFixed(1)+"px"); });
+  }
+
+  /* «من نحن»: the words light up as the paragraph is read down the screen */
+  var says=$$("[data-reveal]");
+  function split(){
+    says.forEach(function(p){
+      if(p.querySelector(".w")) return;
+      var words=p.textContent.split(/(\s+)/); p.textContent="";
+      words.forEach(function(w){ if(/^\s*$/.test(w)){ p.appendChild(document.createTextNode(w)); return; }
+        var s=document.createElement("span"); s.className="w"; s.textContent=w; p.appendChild(s); });
+    });
+    light();
+  }
+  function light(){
+    var vh=window.innerHeight;
+    says.forEach(function(p){
+      var ws=p.querySelectorAll(".w"), r=p.getBoundingClientRect();
+      var k=calm ? 1 : clamp((vh*.86-r.top)/(r.height+vh*.3),0,1), n=Math.round(k*ws.length);
+      for(var i=0;i<ws.length;i++) ws[i].classList.toggle("lit",i<n);
+    });
+  }
+  split();
+  var tick=false; window.addEventListener("scroll",function(){ if(tick) return; tick=true; requestAnimationFrame(function(){ tick=false; light(); slide(); drift(); }); },{passive:true});
+  window.addEventListener("resize",function(){ light(); slide(); drift(); });
+  /* the language switch rewrites the text: split it again */
+  if("MutationObserver" in window) new MutationObserver(function(){ setTimeout(split,0); }).observe(document.documentElement,{attributes:true,attributeFilter:["data-lang"]});
+
+  /* the band: it slides across as the page is scrolled past it — toward the reading side */
+  var band=$("#hxBand"), bandBox=band && band.parentNode;
+  function slide(){ if(!band) return;
+    var r=bandBox.getBoundingClientRect(), vh=window.innerHeight, k=calm ? .5 : clamp((vh-r.top)/(vh+r.height),0,1);
+    var over=band.scrollWidth-bandBox.clientWidth, span=Math.min(over*.8,Math.max(420,window.innerWidth*.75)), rtl=document.documentElement.dir!=="ltr";
+    band.style.setProperty("--x",(-(over/2)+(k-.5)*span*(rtl?1:-1)).toFixed(1)+"px"); }
+  slide();
+
+  /* «من نحن»: the three shapes arrive, then drift at their own pace with the scroll and lean to the pointer */
+  var shapes=$("#hxShapes"), blobs=$$("#hxShapes .hx-blob"), about=$("#about"), FAR=[-44,36,-24], NEAR=[16,-22,12];
+  function drift(){ if(!shapes||calm) return;
+    var r=shapes.getBoundingClientRect(), vh=window.innerHeight, k=clamp((vh-r.top)/(vh+r.height),0,1)-.5;
+    blobs.forEach(function(b,i){ b.style.setProperty("--sy",(k*2*FAR[i]).toFixed(1)+"px"); }); }
+  inView(shapes,.3,function(){ shapes.classList.add("in"); });
+  drift();
+  if(shapes && !calm && window.matchMedia && matchMedia("(hover:hover) and (pointer:fine)").matches){
+    about.addEventListener("pointermove",function(e){ var r=about.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+      blobs.forEach(function(b,i){ b.style.setProperty("--px",(x*NEAR[i]).toFixed(1)+"px"); b.style.setProperty("--py",(y*NEAR[i]).toFixed(1)+"px"); }); });
+  }
+
+  /* the numbers count up when they are reached */
+  inView($("#hxStats"),.4,function(){
+    $$("#hxStats b").forEach(function(b,i){
+      var n=Number(b.getAttribute("data-count")), plus=b.getAttribute("data-plus")?"+":"", t0=null;
+      if(calm||!n) return;
+      b.textContent=plus+"0";
+      setTimeout(function(){ requestAnimationFrame(function step(now){ if(t0===null) t0=now; var k=clamp((now-t0)/(n>100?1500:900),0,1);
+        b.textContent=plus+Math.round(n*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(step); }); },i*140);
+    });
+  });
+
+  /* the five stages: one door open at a time. They open in order once, then follow the visitor. */
+  var stages=$$("#hxStages .hx-stage"), cur=-1, auto=null;
+  function open(i){ cur=i; stages.forEach(function(s,k){ s.classList.toggle("on",k===i); s.setAttribute("aria-expanded",k===i?"true":"false"); }); }
+  function stop(){ if(auto){ clearInterval(auto); auto=null; } }
+  stages.forEach(function(s,i){
+    s.addEventListener("click",function(){ stop(); open(i); });
+    s.addEventListener("pointerenter",function(e){ if(e.pointerType==="mouse"){ stop(); open(i); } });
+    s.addEventListener("focus",function(){ stop(); open(i); });
+  });
+  open(0);
+  inView($("#hxStages"),.25,function(){ if(calm) return; var i=0; auto=setInterval(function(){ i+=1; if(i>=stages.length){ stop(); return; } open(i); },2300); });
+
+  /* the clinic doors: a light follows the pointer */
+  $$(".hx-door").forEach(function(c){ c.addEventListener("pointermove",function(e){ var r=c.getBoundingClientRect();
+    c.style.setProperty("--mx",(e.clientX-r.left)+"px"); c.style.setProperty("--my",(e.clientY-r.top)+"px"); }); });
+
+  /* «كيف نعمل» draws its line when it is reached */
+  inView($("#hxSteps"),.35,function(){ $("#hxSteps").classList.add("in"); });
+})();
+</script>
 <script>
 (function(){
   var overlay = document.querySelector('[data-quiz-overlay]');
