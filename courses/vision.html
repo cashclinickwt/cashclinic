@@ -143,6 +143,112 @@
   .dw-gcert{font-size:12.5px;color:var(--cc-grey-500);margin-top:3px;direction:ltr}
   .dw-gnote{text-align:center;font-size:13.5px;color:var(--cc-grey-500);margin:14px 0 0}
   @media(max-width:560px){.dw-guests{gap:12px}.dw-gname{font-size:17px}.dw-grole{font-size:13.5px}.dw-gtx{padding:12px 10px 16px}}
+
+  /* ---------- 7 Dec 2026: the page moves ---------- */
+  .vb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .vb-hero{position:relative;overflow:hidden;background:linear-gradient(160deg,#8A2733 0%,#6E2140 52%,#3A1B4D 100%);color:#fff;padding:56px 0 64px}
+  .vb-glow i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.22;background:#F0C777;animation:vbDrift 22s ease-in-out infinite alternate}
+  .vb-glow i:nth-child(1){width:380px;height:380px;inset:-120px auto auto -90px}
+  .vb-glow i:nth-child(2){width:300px;height:300px;inset:auto -80px -120px auto;background:#C05A66;animation-duration:27s;animation-direction:alternate-reverse}
+  .vb-glow i:nth-child(3){width:220px;height:220px;inset:38% auto auto 44%;opacity:.12;animation-duration:31s}
+  @keyframes vbDrift{to{transform:translate(60px,40px) scale(1.15)}}
+  .vb-hero .cc-wrap{position:relative}
+  .vb-hero-in{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+  .vb-kicker{margin:0;font-size:15px;font-weight:700;color:#F3D9A4;animation:vbUp .7s .05s both}
+  .vb-title{margin:10px 0 0;line-height:1;font-weight:300;color:#fff}
+  .vb-t1{display:block;font-size:clamp(34px,5.2vw,64px);animation:vbUp .7s .18s both}
+  .vb-year{display:inline-flex;margin-top:6px;font-size:clamp(92px,14.5vw,196px);font-weight:800;line-height:1;letter-spacing:-.02em;animation:vbUp .8s .3s both}
+  .vb-year b{display:block;height:1em;line-height:1;font-weight:800;background:linear-gradient(180deg,#F8E7B8 8%,#D9AE5B 58%,#B98A3A 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .vb-roll{display:block;height:1em;overflow:hidden}
+  /* the year turns: 2026 on the board when the page opens, then the 6 rolls up to a 7 */
+  .vb-strip{display:block;transform:translateY(-50%);animation:vbRoll 1s 1.15s cubic-bezier(.3,1.5,.5,1) both}
+  @keyframes vbRoll{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+  @keyframes vbUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .vb-sub{margin:10px 0 0;font-size:clamp(20px,2.6vw,28px);font-weight:700;color:#E9C77B;animation:vbUp .7s .45s both}
+  .vb-lead{margin:12px 0 0;font-size:18px;line-height:1.8;color:#F4E6EA;max-width:34ch;animation:vbUp .7s .55s both}
+  .vb-facts{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:9px;animation:vbUp .7s .65s both}
+  .vb-facts li{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:8px 15px;font-size:14.5px}
+  .vb-count{display:flex;gap:10px;margin:22px 0 0;direction:rtl;animation:vbUp .7s .75s both}
+  .vb-count[hidden]{display:none}
+  .vb-count div{min-width:74px;background:rgba(27,18,38,.34);border:1px solid rgba(243,217,164,.32);border-radius:16px;padding:10px 8px 9px;text-align:center}
+  .vb-count b{display:block;font-size:30px;font-weight:700;line-height:1.1;color:#F6E3B0;font-variant-numeric:tabular-nums}
+  .vb-count b.tick{animation:vbTick .35s ease-out}
+  @keyframes vbTick{from{transform:translateY(-7px);opacity:.3}to{transform:none;opacity:1}}
+  .vb-count span{font-size:12.5px;color:#EBD3DA}
+  .vb-btns{margin:24px 0 0;display:flex;flex-wrap:wrap;gap:12px;animation:vbUp .7s .85s both}
+  .vb-btn{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:14px 28px;font:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer;border:0;transition:transform .15s,box-shadow .15s}
+  .vb-btn.p{background:linear-gradient(180deg,#F8E7B8,#E2BB6C);color:#5E1A22;box-shadow:0 10px 26px rgba(0,0,0,.22)}
+  .vb-btn.g{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.45)}
+  .vb-btn:hover{transform:translateY(-2px)}
+  .vb-btn:focus-visible,.vb-pick:focus-visible,.vb-w:focus-visible,.vb-own button:focus-visible,.vb-solo button:focus-visible,.vb-note button:focus-visible{outline:3px solid #F3D9A4;outline-offset:3px}
+  .vb-host{margin:18px 0 0;font-size:13.5px;line-height:1.8;color:#EBD3DA;max-width:46ch;animation:vbUp .7s .95s both}
+  /* the poster keeps its own shape: width from the column, height from the picture */
+  .vb-poster{perspective:1100px;animation:vbPoster .9s .35s both}
+  @keyframes vbPoster{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+  .vb-poster img{display:block;width:100%;max-width:400px;height:auto;margin-inline:auto;border-radius:22px;box-shadow:0 26px 60px rgba(0,0,0,.38);cursor:zoom-in;transition:transform .2s ease-out;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+  @media(max-width:820px){
+    .vb-hero{padding:40px 0 48px}
+    .vb-hero-in{grid-template-columns:1fr;gap:34px;text-align:center}
+    .vb-lead,.vb-host{margin-inline:auto}
+    .vb-facts,.vb-btns,.vb-count{justify-content:center}
+    .vb-count div{min-width:0;flex:1 1 0;max-width:84px}
+    .vb-poster img{max-width:340px}
+  }
+
+  .vb-boardsec{padding:60px 0 56px;background:#FBF6EE}
+  .vb-board{position:relative;max-width:860px;min-height:230px;margin:0 auto;border-radius:26px;padding:26px 22px;
+    background:#2F1749 radial-gradient(rgba(255,230,187,.10) 1.2px,transparent 1.6px) 0 0/22px 22px;
+    box-shadow:inset 0 0 0 8px #43245F,0 18px 44px rgba(47,23,72,.22);
+    display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center}
+  .vb-empty{margin:0;color:#CDBEE0;font-size:16px;border:1.5px dashed rgba(255,230,187,.35);border-radius:16px;padding:18px 24px}
+  .vb-note{position:relative;background:#FFF1D2;color:#5E1A22;font-weight:700;font-size:16.5px;line-height:1.5;border-radius:6px;
+    padding:22px 18px 16px;min-width:128px;max-width:190px;text-align:center;box-shadow:0 10px 18px rgba(0,0,0,.28);
+    transform:rotate(var(--r,0deg));animation:vbPin .5s cubic-bezier(.2,1.5,.4,1) both}
+  .vb-note:nth-child(3n){background:#FBE3E4}.vb-note:nth-child(3n+1){background:#EDE4F7}
+  .vb-note::before{content:"";position:absolute;top:7px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#FBE7B5,#C99A45 70%);box-shadow:0 2px 3px rgba(0,0,0,.35)}
+  .vb-note button{position:absolute;top:2px;inset-inline-end:4px;border:0;background:none;color:#8B6B74;font-size:17px;line-height:1;cursor:pointer;padding:5px}
+  .vb-note.out{animation:vbOut .22s ease-in both}
+  @keyframes vbPin{from{opacity:0;transform:translateY(-34px) rotate(calc(var(--r,0deg) - 12deg)) scale(1.25)}to{opacity:1;transform:rotate(var(--r,0deg))}}
+  @keyframes vbOut{to{opacity:0;transform:rotate(var(--r,0deg)) scale(.7)}}
+  .vb-picks{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:760px;margin:22px auto 0}
+  .vb-pick{border:1.5px solid #D9C3A0;background:#fff;color:var(--cc-ink);border-radius:999px;padding:10px 18px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background .15s,transform .15s,border-color .15s}
+  .vb-pick:hover{border-color:#962E37;transform:translateY(-2px)}
+  .vb-pick[aria-pressed="true"]{background:#962E37;border-color:#962E37;color:#fff}
+  .vb-own{display:flex;gap:8px;max-width:420px;margin:14px auto 0}
+  .vb-own input{flex:1 1 auto;min-width:0;border:2px solid var(--cc-grey-200);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;color:var(--cc-ink);background:#fff}
+  .vb-own input:focus{outline:0;border-color:var(--cc-purple)}
+  .vb-own button{flex:0 0 auto;border:2px solid var(--cc-purple);background:#fff;color:var(--cc-purple);border-radius:12px;padding:0 20px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+  .vb-next{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;margin:24px auto 0;text-align:center;font-size:15.5px;color:var(--cc-grey-700)}
+  .vb-next[hidden]{display:none}
+
+  .vb-withsec{background:var(--cc-white)}
+  .vb-with{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:920px;margin:0 auto}
+  .vb-w{display:block;width:100%;font:inherit;text-align:center;cursor:pointer;background:#FBF6EE;border:2px solid transparent;border-radius:22px;padding:26px 20px 22px;transition:transform .18s,border-color .18s,background .18s}
+  .vb-w h3{margin:0 0 8px;font-size:21px;font-weight:700;color:#962E37}
+  .vb-w p{margin:0;font-size:15px;line-height:1.8;color:var(--cc-grey-700)}
+  .vb-w span{display:inline-block;margin-top:14px;font-size:13.5px;font-weight:700;color:#8A6410;background:#FFF0D4;border-radius:999px;padding:5px 13px}
+  .vb-w:hover{transform:translateY(-4px);border-color:#E2BB6C}
+  .vb-w.on{border-color:#962E37;background:#FFF4F4}
+  .vb-solo{text-align:center;margin:20px 0 0;font-size:15px;color:var(--cc-grey-700)}
+  .vb-solo button{border:0;background:none;font:inherit;font-weight:700;color:var(--cc-purple);text-decoration:underline;cursor:pointer;padding:4px}
+  @media(max-width:700px){.vb-with{grid-template-columns:1fr;max-width:420px}}
+  .vb-off{opacity:.5;cursor:not-allowed}
+
+  /* phones: the booking stays one tap away once the top of the page is gone */
+  .vb-bar{position:fixed;inset:auto 0 0 0;z-index:900;display:none;align-items:center;justify-content:space-between;gap:12px;
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(47,23,73,.96);color:#fff;transform:translateY(110%);transition:transform .28s ease}
+  .vb-bar.on{transform:none}
+  .vb-bar div{font-size:13.5px;line-height:1.5}.vb-bar b{display:block;font-size:17px;color:#F6E3B0}
+  .vb-bar a{flex:0 0 auto;background:linear-gradient(180deg,#F8E7B8,#E2BB6C);color:#5E1A22;border-radius:999px;padding:11px 24px;font-weight:700;font-size:15.5px;text-decoration:none}
+  @media(max-width:820px){.vb-bar{display:flex} body > footer{padding-bottom:74px}}
+  .crs-total .v.bump{animation:vbTick .3s ease-out}
+  .crs-regcard.glow{animation:vbGlow 1.2s ease-out}
+  @keyframes vbGlow{0%{box-shadow:0 0 0 0 rgba(226,187,108,.9),0 16px 44px rgba(47,23,72,.08)}100%{box-shadow:0 0 0 22px rgba(226,187,108,0),0 16px 44px rgba(47,23,72,.08)}}
+  @media (prefers-reduced-motion: reduce){
+    .vb-hero *,.vb-note,.vb-count b.tick,.crs-total .v.bump,.crs-regcard.glow{animation:none !important}
+    .vb-poster img,.vb-btn,.vb-pick,.vb-w,.vb-bar{transition:none}
+  }
 </style>
 </head>
 <body>
@@ -170,65 +276,84 @@
   </div>
 </header>
 
-<section class="crs-hero2">
+<section class="vb-hero" id="top">
+  <div class="vb-glow" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="cc-wrap">
-    <div class="crs-hero-in">
-      <div>
-        <span class="eyebrow">كاش كلينك · أمسية حضورية</span>
-        <div class="eq">Vision Board بالأهداف المالية</div>
-        <h1>نسختنا في 2027</h1>
-        <div class="dw-topic">حطوا أهدافكم ويا اللي يشارككم فيها ويساعدكم فيها</div>
-        <p class="crs-hsum">أمسية نسوّي فيها لوحة أهداف 2027 المالية .. وتجون ويا اللي يكمّل الرحلة معاكم.</p>
-        <div class="crs-hmeta">
-          <span class="chip">الأحد 27/12/2026</span>
-          <span class="chip">6:00 – 8:00 مساءً</span>
-          <span class="chip">فندق الجميرا</span>
-          <span class="chip">حضوري</span>
+    <div class="vb-hero-in">
+      <div class="vb-copy">
+        <p class="vb-kicker">أمسية حضورية مع م. سارة الهندي</p>
+        <h1 class="vb-title">
+          <span class="vb-t1">نسختنا في</span>
+          <span class="vb-sr">2027</span>
+          <span class="vb-year" dir="ltr" aria-hidden="true"><b>2</b><b>0</b><b>2</b><span class="vb-roll"><span class="vb-strip"><b>6</b><b>7</b></span></span></span>
+        </h1>
+        <p class="vb-sub">Vision Board بالأهداف المالية</p>
+        <p class="vb-lead">حطوا أهدافكم ويا اللي يشارككم فيها ويساعدكم فيها.</p>
+        <ul class="vb-facts">
+          <li>الأحد 27/12/2026</li>
+          <li>6:00 – 8:00 مساءً</li>
+          <li>فندق الجميرا · حضوري</li>
+        </ul>
+        <!-- counts down to 6 pm on the day; gone once it starts -->
+        <div class="vb-count" id="vbCount" hidden role="timer" aria-label="باقي على الأمسية">
+          <div><b id="vbD">0</b><span>يوم</span></div>
+          <div><b id="vbH">0</b><span>ساعة</span></div>
+          <div><b id="vbM">0</b><span>دقيقة</span></div>
+          <div><b id="vbS">0</b><span>ثانية</span></div>
         </div>
-        <div class="crs-hwho">مع م. سارة الهندي</div>
-        <div class="crs-hwho" style="margin-top:6px;font-weight:500">المدير التنفيذي لكاش كلينك · استشاري السلوكيات المالية والمشاريع والاستثمار</div>
-        <div class="crs-hbtns">
-          <a class="crs-hbtn p" href="#reg">احجز مكانك ↓</a>
-          <a class="crs-hbtn g" href="https://wa.me/96522260820?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%A8%D9%8A%20%D8%A3%D8%B3%D8%A3%D9%84%20%D8%B9%D9%86%20%C2%AB%D9%86%D8%B3%D8%AE%D8%AA%D9%86%D8%A7%20%D9%81%D9%8A%202027%C2%BB" target="_blank" rel="noopener">استفسار واتساب</a>
+        <div class="vb-btns">
+          <a class="vb-btn p" href="#reg">احجز مقعدك</a>
+          <a class="vb-btn g" href="#board">جرّب اللوحة</a>
         </div>
+        <p class="vb-host">م. سارة الهندي — المدير التنفيذي لكاش كلينك، استشاري السلوكيات المالية والمشاريع والاستثمار</p>
       </div>
-      <div class="crs-hero-img">
+      <div class="vb-poster" id="vbPoster">
         <img src="img/vision-promo.jpg" alt="نسختنا في 2027 — Vision Board بالأهداف المالية مع م. سارة الهندي. الأحد 27/12/2026، 6–8 مساءً، فندق الجميرا، 29 د.ك للشخص و49 د.ك لشخصين" width="1080" height="1350" onclick="openLb(this.src)">
       </div>
     </div>
   </div>
 </section>
 
-<section class="crs-sec">
+<!-- the evening in small: pin what you want to see in 2027; it goes with the booking -->
+<section class="vb-boardsec" id="board">
   <div class="cc-wrap">
-    <!-- the price and the seats left come from the server, so the page never
-         promises a seat the checkout would refuse -->
-    <div class="crs-prices" id="dwPrices">
-      <div class="crs-pcard">
-        <div class="lbl">للشخص</div>
-        <div class="amt">29 <span style="font-size:18px;">د.ك</span></div>
-        <div class="n">مقعد واحد</div>
-      </div>
-      <div class="crs-pcard hot">
-        <div class="lbl">لشخصين مع بعض</div>
-        <div class="amt">49 <span style="font-size:18px;">د.ك</span></div>
-        <div class="n">مقعدين بحجز واحد</div>
-      </div>
+    <h2 class="crs-sec-t">شنو تبي تشوف في 2027؟</h2>
+    <p class="crs-sec-sub">ثبّت أهدافك على اللوحة .. وباقي الشغل نسوّيه مع بعض يوم الأمسية.</p>
+    <div class="vb-board" id="vbBoard" aria-live="polite">
+      <p class="vb-empty" id="vbEmpty">لوحتك فاضية .. اختر أول هدف من تحت</p>
     </div>
-    <div class="dw-seats" id="dwSeats" style="text-align:center"></div>
-    <div class="dw-story"><b>المقاعد محدودة</b> .. ومقعدكم ينحجز أول ما تدفعون.</div>
+    <div class="vb-picks" id="vbPicks" role="group" aria-label="أهداف تقدر تثبّتها">
+      <button type="button" class="vb-pick">صندوق طوارئ</button>
+      <button type="button" class="vb-pick">بيت العمر</button>
+      <button type="button" class="vb-pick">سداد الديون</button>
+      <button type="button" class="vb-pick">سفرة العايلة</button>
+      <button type="button" class="vb-pick">استثمار شهري</button>
+      <button type="button" class="vb-pick">مشروعي الخاص</button>
+      <button type="button" class="vb-pick">دراسة العيال</button>
+      <button type="button" class="vb-pick">سيارة بدون قرض</button>
+    </div>
+    <form class="vb-own" id="vbOwn" autocomplete="off">
+      <input id="vbOwnIn" type="text" maxlength="40" placeholder="أو اكتب هدفك" aria-label="اكتب هدفك">
+      <button type="submit">ثبّته</button>
+    </form>
+    <div class="vb-next" id="vbNext" hidden>
+      <span id="vbNextTxt"></span>
+      <button type="button" class="vb-btn p" id="vbGo">كمّل لوحتك ويانا</button>
+    </div>
   </div>
 </section>
 
-<section class="crs-sec" style="background:var(--cc-grey-050);padding-top:52px;">
+<section class="crs-sec vb-withsec">
   <div class="cc-wrap">
     <h2 class="crs-sec-t">ويا منو تجون؟</h2>
-    <p class="crs-sec-sub">حطوا أهدافكم ويا اللي يشارككم فيها ويساعدكم فيها.</p>
-    <div class="vb-with">
-      <div class="vb-w"><span class="vb-n">1</span><h3>الأم ويا عيالها</h3><p>تتعرفون على أهداف عيالكم وتدخلونها في خطتكم</p></div>
-      <div class="vb-w"><span class="vb-n">2</span><h3>الصديقات</h3><p>تتشاركون الأهداف وتساندون بعض بالرحلة</p></div>
-      <div class="vb-w"><span class="vb-n">3</span><h3>الخوات</h3><p>رحلة وحدة تكملونها مع بعض</p></div>
+    <p class="crs-sec-sub">اختاروا .. ونجهّز لكم تذكرة الشخصين: 49 د.ك بدل 58.</p>
+    <div class="vb-with" id="vbWith">
+      <button type="button" class="vb-w" data-seats="2"><h3>الأم ويا عيالها</h3><p>تتعرفون على أهداف عيالكم وتدخلونها في خطتكم</p><span>تذكرة لشخصين · 49 د.ك</span></button>
+      <button type="button" class="vb-w" data-seats="2"><h3>الصديقات</h3><p>تتشاركون الأهداف وتساندون بعض بالرحلة</p><span>تذكرة لشخصين · 49 د.ك</span></button>
+      <button type="button" class="vb-w" data-seats="2"><h3>الخوات</h3><p>رحلة وحدة تكملونها مع بعض</p><span>تذكرة لشخصين · 49 د.ك</span></button>
     </div>
+    <p class="vb-solo">بتيي بروحك؟ <button type="button" id="vbSolo" data-seats="1">مقعد واحد بـ 29 د.ك</button></p>
+    <div class="dw-seats" id="dwSeats" style="text-align:center"></div>
   </div>
 </section>
 
@@ -309,6 +434,11 @@
   </div>
 </section>
 
+<div class="vb-bar" id="vbBar">
+  <div>نسختنا في 2027 · الأحد 27/12<b id="vbBarAmt">29 د.ك</b></div>
+  <a href="#reg">احجز مقعدك</a>
+</div>
+
 <footer style="background:var(--cc-ink);color:var(--cc-purple-100);">
   <div class="cc-wrap" style="padding-top:56px;padding-bottom:30px;">
     <div class="cc-footer-grid">
@@ -352,6 +482,97 @@
   function closeLb(){ document.getElementById("lb").classList.remove("on"); document.body.style.overflow=""; }
   document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeLb(); });
 </script>
+<script>
+/* ---- 7 Dec 2026: the countdown, the board, and who you come with ---- */
+(function(){
+  var $=function(s){return document.querySelector(s);};
+  var calm=window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* counts down to 6 pm on 27 Dec, Kuwait time */
+  var START=Date.parse("2026-12-27T18:00:00+03:00"), box=$("#vbCount");
+  function put(id,v){ var el=$(id); v=String(v); if(el.textContent===v) return; el.textContent=v;
+    if(!calm){ el.classList.remove("tick"); void el.offsetWidth; el.classList.add("tick"); } }
+  function tick(){
+    var left=START-Date.now();
+    if(left<=0){ box.hidden=true; return false; }
+    box.hidden=false;
+    var s=Math.floor(left/1000);
+    put("#vbD",Math.floor(s/86400)); put("#vbH",Math.floor(s%86400/3600)); put("#vbM",Math.floor(s%3600/60)); put("#vbS",s%60);
+    return true;
+  }
+  if(tick()){ var iv=setInterval(function(){ if(!tick()) clearInterval(iv); },1000); }
+
+  /* the poster leans toward the pointer — a mouse only, never a finger */
+  var poster=$("#vbPoster");
+  if(poster && !calm && window.matchMedia && matchMedia("(hover:hover) and (pointer:fine)").matches){
+    var img=poster.querySelector("img");
+    poster.addEventListener("pointermove",function(e){ var r=img.getBoundingClientRect();
+      var x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+      img.style.setProperty("--ry",(x*10).toFixed(2)+"deg"); img.style.setProperty("--rx",(-y*8).toFixed(2)+"deg"); });
+    poster.addEventListener("pointerleave",function(){ img.style.setProperty("--ry","0deg"); img.style.setProperty("--rx","0deg"); });
+  }
+
+  /* ---- the board: up to six goals, pinned; they go into the booking's goal box ---- */
+  var MAX=6, TILT=[-3,2.5,-1.5,3,-2.5,1.5], goals=[], board=$("#vbBoard"), empty=$("#vbEmpty");
+  function sync(){
+    empty.hidden = goals.length>0;
+    document.querySelectorAll("#vbPicks .vb-pick").forEach(function(b){ b.setAttribute("aria-pressed", goals.indexOf(b.textContent)!==-1 ? "true":"false"); });
+    $("#vbNext").hidden = !goals.length;
+    $("#vbNextTxt").textContent = goals.length>=MAX ? "اللوحة امتلت .. والباقي يوم الأمسية." : "أهدافك تنحفظ مع حجزك.";
+    var box=document.getElementById("cGoal"); if(box) box.value=goals.join("، ");
+  }
+  function pin(text){
+    text=String(text||"").trim().slice(0,40);
+    if(!text || goals.indexOf(text)!==-1) return false;
+    if(goals.length>=MAX){ $("#vbNextTxt").textContent="اللوحة تشيل ستة أهداف — شيل واحد عشان تثبّت غيره."; return false; }
+    goals.push(text);
+    var n=document.createElement("div"); n.className="vb-note"; n.style.setProperty("--r",TILT[(goals.length-1)%TILT.length]+"deg");
+    var t=document.createElement("span"); t.textContent=text; n.appendChild(t);
+    var x=document.createElement("button"); x.type="button"; x.setAttribute("aria-label","شيل «"+text+"»"); x.textContent="×";
+    x.addEventListener("click",function(){ unpin(text,n); }); n.appendChild(x);
+    board.appendChild(n); sync(); return true;
+  }
+  function unpin(text,n){
+    var i=goals.indexOf(text); if(i===-1) return; goals.splice(i,1);
+    var done=function(){ if(n.parentNode) n.parentNode.removeChild(n); };
+    if(calm) done(); else { n.classList.add("out"); setTimeout(done,230); }
+    sync();
+  }
+  document.querySelectorAll("#vbPicks .vb-pick").forEach(function(b){
+    b.setAttribute("aria-pressed","false");
+    b.addEventListener("click",function(){
+      if(goals.indexOf(b.textContent)!==-1){ var ns=board.querySelectorAll(".vb-note");
+        for(var i=0;i<ns.length;i++){ if(ns[i].firstChild.textContent===b.textContent){ unpin(b.textContent,ns[i]); break; } } }
+      else pin(b.textContent);
+    });
+  });
+  $("#vbOwn").addEventListener("submit",function(e){ e.preventDefault(); var inp=$("#vbOwnIn"); if(pin(inp.value)) inp.value=""; inp.focus(); });
+
+  function toForm(){
+    var card=document.getElementById("dwCard");
+    document.getElementById("reg").scrollIntoView({behavior:calm?"auto":"smooth",block:"start"});
+    if(!calm && card){ card.classList.remove("glow"); void card.offsetWidth; card.classList.add("glow"); }
+  }
+  $("#vbGo").addEventListener("click",toForm);
+
+  /* who you come with picks the ticket in the form below */
+  function ticket(n,el){
+    if(window.vbPick) window.vbPick(n);
+    document.querySelectorAll("#vbWith .vb-w").forEach(function(w){ w.classList.toggle("on", w===el); });
+    toForm();
+  }
+  document.querySelectorAll("#vbWith .vb-w").forEach(function(w){ w.addEventListener("click",function(){ ticket(2,w); }); });
+  $("#vbSolo").addEventListener("click",function(){ ticket(1,null); });
+
+  /* phones: the bar shows between the top of the page and the form */
+  var bar=$("#vbBar");
+  if(bar && "IntersectionObserver" in window){
+    var seen={top:true,reg:false}, paint=function(){ bar.classList.toggle("on", !seen.top && !seen.reg); };
+    var io=new IntersectionObserver(function(es){ es.forEach(function(en){ seen[en.target.id==="reg"?"reg":"top"]=en.isIntersecting; }); paint(); },{threshold:0.05});
+    io.observe(document.getElementById("top")); io.observe(document.getElementById("reg"));
+  }
+})();
+</script>
 <script src="../assets/js/email-typo.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -383,9 +604,12 @@ function paintSeats(){
     el.classList.toggle("on",on); el.setAttribute("aria-checked",on?"true":"false");
   });
   $("#cGuestFld").hidden = SEATS!==2;
-  $("#cTotal").textContent=(SEATS===2?P2:P1)+" د.ك";
+  const tot=$("#cTotal"), was=tot.textContent; tot.textContent=(SEATS===2?P2:P1)+" د.ك";
+  if(was!==tot.textContent){ tot.classList.remove("bump"); void tot.offsetWidth; tot.classList.add("bump"); }
+  const bar=document.getElementById("vbBarAmt"); if(bar) bar.textContent=tot.textContent;
 }
 function pickSeats(n){ if(n===2 && !PAIR_OK) return; SEATS=n; showErr(""); paintSeats(); }
+window.vbPick=pickSeats;      /* «ويا منو تجون؟» above the form picks the ticket */
 document.querySelectorAll("#cSeats .crs-mode").forEach(el=>{
   el.addEventListener("click",()=>pickSeats(Number(el.dataset.seats)));
   el.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pickSeats(Number(el.dataset.seats)); } });
@@ -395,6 +619,7 @@ function pairOff(){
   PAIR_OK=false;
   const el=document.querySelector('#cSeats .crs-mode[data-seats="2"]');
   el.classList.add("vb-off"); el.setAttribute("aria-disabled","true"); $("#cP2").textContent="خلصت تذاكر الشخصين";
+  document.querySelectorAll("#vbWith .vb-w").forEach(w=>{ w.disabled=true; w.classList.add("vb-off"); w.querySelector("span").textContent="خلصت تذاكر الشخصين"; });
   if(SEATS===2){ SEATS=1; }
   paintSeats();
 }
@@ -403,6 +628,8 @@ try{
   if(d.amount) P1=Number(d.amount);
   if(d.pairPrice) P2=Number(d.pairPrice);
   $("#cP1").textContent=P1+" د.ك"; $("#cP2").textContent=P2+" د.ك";
+  document.querySelectorAll("#vbWith .vb-w span").forEach(el=>{ el.textContent="تذكرة لشخصين · "+P2+" د.ك"; });
+  $("#vbSolo").textContent="مقعد واحد بـ "+P1+" د.ك";
   if(d.seatsLeft!=null){
     if(d.seatsLeft<=0) markFull();
     else if(d.seatsLeft<2) pairOff();
