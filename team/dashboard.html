@@ -1026,6 +1026,29 @@
   }
   .topacts{position:relative}
   #bkLines,#bkCosts{overflow-x:auto;max-width:100%}
+
+  /* ===== 9 Dec 2026 ===== */
+  /* who gives each session of the package — chosen when the booking is made */
+  .castbox{grid-column:1/-1;background:#F7F3FB;border:1.5px solid #E2D6EE;border-radius:14px;padding:12px 14px}
+  .castbox > label{display:block;font-weight:700;margin-bottom:8px}
+  .castbox > label span{font-weight:400;color:var(--muted)}
+  .castrow{display:flex;flex-wrap:wrap;gap:10px 18px}
+  .castone{display:flex;align-items:center;gap:8px;font-size:13.5px}
+  .castone select{min-width:150px;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;font-size:13.5px;color:var(--ink);background:#fff}
+  .castone select:focus{outline:0;border-color:var(--purple,#2F1749)}
+  /* a client's name is a way into their journey, wherever it is written */
+  .cl-go{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+  /* «أرباح المستشارين» */
+  .tcperson{border:1px solid var(--line,#E7E2EE);border-radius:18px;margin:14px 0;overflow:hidden;background:#fff}
+  .tcperson > summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:14px 18px;background:#FAF7FD}
+  .tcperson > summary::-webkit-details-marker{display:none}
+  .tcperson > summary b.nm{font-size:16.5px;color:var(--auber,#2F1749);min-width:150px}
+  .tcperson > summary .tcf{font-size:13px;color:var(--muted)}
+  .tcperson > summary .tcf b{font-size:15px;color:var(--ink,#1E1430);font-variant-numeric:tabular-nums}
+  .tcperson > summary .tcopen{margin-inline-start:auto;font-size:12.5px;color:var(--auber,#2F1749)}
+  .tcperson[open] > summary .tcopen::after{content:"إخفاء"} .tcperson:not([open]) > summary .tcopen::after{content:"عرض العملاء"}
+  .tcperson .pfsub{width:100%}
+  .tcperson .tcwrap{overflow-x:auto;padding:4px 10px 12px}
 </style>
 </head>
 <body>
@@ -1082,6 +1105,7 @@
     <div class="navgrp" data-grp="money">المال</div>
     <button data-tab="profit" data-child="money">المال</button>
     <button data-tab="books" data-child="money" hidden>المال</button>
+    <button data-tab="teamcons" data-child="money" hidden>المال</button>
     <div class="navgrp" data-grp="team">الفريق</div>
     <button data-tab="tasks">المهام والمراسلات</button>
     <button data-tab="meetings">الاجتماعات</button>
@@ -1361,6 +1385,17 @@
     <div class="kpis" id="pfKpis"></div>
     <div id="pfPaid"></div>
     <div id="pfList"></div>
+  </div>
+
+  <!-- ===== أرباح المستشارين — غالية والمشرف العام فقط (9 Dec 2026) ===== -->
+  <div class="sec" id="teamConsSec" data-panel="teamcons" hidden>
+    <div class="subtabs" data-fam="money"></div>
+    <h2><span></span> أرباح المستشارين</h2>
+    <div class="pfbar">
+      <div class="f"><label>الشهر</label><select id="tcMonth"></select></div>
+    </div>
+    <div class="kpis" id="tcKpis"></div>
+    <div id="tcList"></div>
   </div>
 
   <!-- ===== حسابات الشركة — غالية وعبدالله فقط ===== -->
@@ -1826,6 +1861,8 @@
         <div class="addf"><label>الإيميل</label><input id="nbEmail" type="email" style="direction:ltr;text-align:left" placeholder="name@email.com"></div>
         <div class="addf"><label>الجوال</label><input id="nbPhone" type="text" style="direction:ltr;text-align:left" placeholder="+9659xxxxxxx"></div>
         <div class="addf" id="nbAmountWrap"><label>المبلغ</label><input id="nbAmount" type="number" min="0" step="1"></div>
+        <!-- 9 Dec 2026: the money is split the day it is paid, so every session's consultant is named now -->
+        <div class="castbox" id="nbCast" hidden></div>
       </div>
       <div class="addrow" style="margin-top:4px" id="nbPayWrap">
         <label><input type="radio" name="nbPay" value="link"> أرسل له رابط دفع</label>
@@ -4631,6 +4668,58 @@ async function loadProfit(month){
   }catch(e){ box.innerHTML=`<div class="muted" style="font-size:13px;padding:10px">${esc((e&&e.message)||"تعذّر التحميل")}</div>`; }
 }
 
+/* ===== 9 Dec 2026 — «أرباح المستشارين»: each consultant's consultations of the month =====
+   The server sends this to غالية and the super admin only; the tab is not drawn for anyone else. */
+let TC=null, TCMONTH="";
+const TCSHUT=new Set();
+async function loadTeamCons(month){
+  const box=$("#tcList"); if(!box) return;
+  box.innerHTML='<div class="muted" style="font-size:13px;padding:10px">لحظة…</div>';
+  try{
+    const q={}; if(month) q.month=month;
+    const r=await getProfit(q);
+    TC=r.data||null; TCMONTH=(TC&&TC.month)||"";
+    renderTeamCons();
+  }catch(e){ box.innerHTML=`<div class="muted" style="font-size:13px;padding:10px">${esc((e&&e.message)||"تعذّر التحميل")}</div>`; }
+}
+function renderTeamCons(){
+  if(!TC) return;
+  const ms=$("#tcMonth");
+  if(ms){ ms.innerHTML=(TC.months||[]).map(m=>`<option value="${esc(m)}"${m===TCMONTH?" selected":""}>${esc(monthLabel(m))}</option>`).join(""); }
+  const by=TC.consultBy;
+  if(!Array.isArray(by)){ $("#tcKpis").innerHTML=""; $("#tcList").innerHTML='<div class="muted" style="font-size:13px;padding:10px">هذي الصفحة لغالية والمشرف العام فقط.</div>'; return; }
+  const sum=(k)=>by.reduce((a,p)=>a+(Number(p[k])||0),0);
+  /* one sale can pay two or three of them, so the sales are counted once */
+  const sales=new Set(); by.forEach(p=>(p.items||[]).forEach(i=>sales.add(i.when+"|"+i.client+"|"+i.what)));
+  $("#tcKpis").innerHTML=
+    `<div class="kpi"><div class="n">${kwd(sum("total"))}</div><div class="l">حصص المستشارين من استشارات ${esc(monthLabel(TCMONTH))}</div></div>`+
+    `<div class="kpi"><div class="n">${fmt(sales.size)}</div><div class="l">استشارة مدفوعة</div></div>`+
+    `<div class="kpi"><div class="n">${kwd(sum("sent"))}</div><div class="l">تحوّل</div></div>`+
+    `<div class="kpi"><div class="n">${kwd(sum("owed"))}</div><div class="l">باقي ما تحوّل</div></div>`;
+  $("#tcList").innerHTML = by.length
+    ? by.map(p=>`<details class="tcperson" data-tc="${esc(p.id)}"${TCSHUT.has(p.id)?"":" open"}>
+        <summary><b class="nm">${esc(p.name)}</b>
+          <span class="tcf"><b>${fmt(p.count)}</b> استشارة</span>
+          <span class="tcf">الحصة <b>${kwd(p.total)}</b></span>
+          <span class="tcf" style="color:#128C4A">تحوّل <b style="color:#128C4A">${kwd(p.sent)}</b></span>
+          <span class="tcf" style="color:#962E37">باقي <b style="color:#962E37">${kwd(p.owed)}</b></span>
+          <span class="tcopen"></span></summary>
+        <div class="tcwrap"><table class="pfsub">
+          <thead><tr><th>تاريخ الدفع</th><th>العميل</th><th>الباقة</th><th>دفع العميل</th><th>حصة ${esc(String(p.name).split(" ")[0])}</th><th></th></tr></thead>
+          <tbody>${(p.items||[]).map(it=>`<tr>
+            <td class="num">${dt(it.when)}</td>
+            <td><span data-cname>${esc(it.client)||"—"}</span></td>
+            <td>${esc(it.what)||"—"}${it.kind==="call"?' <span class="pfrule">اتصال سريع</span>':""}</td>
+            <td class="num">${kwd(it.amount)}</td>
+            <td class="num"><b>${kwd(it.share)}</b></td>
+            <td>${it.sent?'<span style="color:#128C4A;font-size:12px">تحوّل</span>':'<span style="color:#962E37;font-size:12px">باقي</span>'}</td>
+          </tr>`).join("")}</tbody></table></div>
+      </details>`).join("")
+    : `<div class="muted" style="font-size:13px;padding:10px">ما في استشارات مدفوعة بهذا الشهر.</div>`;
+}
+$("#tcMonth") && $("#tcMonth").addEventListener("change", e=>loadTeamCons(e.target.value));
+$("#tcList") && $("#tcList").addEventListener("toggle", e=>{ const d=e.target; if(!d||!d.dataset||!d.dataset.tc) return; if(d.open) TCSHUT.delete(d.dataset.tc); else TCSHUT.add(d.dataset.tc); }, true);
+
 /* which income sources are opened out; kept across a refresh so ticking a
    transfer does not collapse what you were reading */
 const PFOPEN=new Set();
@@ -5103,9 +5192,9 @@ function renderBooks(){
       lines.map(l=>`<tr class="${l.excluded?"pfout":(l.ruleId?(l.pending?"pfpend":""):"pfwarn")}">
         <td class="num">${dt(l.when)}</td>
         <td>${esc(PF_KIND[l.kind]||l.kind)}</td>
-        <td>${esc(l.what)||"—"}<div class="pfrule">${esc(l.client)||""}${
+        <td>${esc(l.what)||"—"}<div class="pfrule">${l.client?`<span data-cname>${esc(l.client)}</span>`:""}${
             l.mode?` · ${modeAr(l.mode)}`:""}${
-            l.pending?` · <b style="color:#614588">الجلسة ما صارت — الفلوس محجوزة</b>`:""}${
+            l.sessionOnly?` · <b style="color:#614588">جلسة بدون مبلغ — باقية هني عشان مصروفها</b>`:""}${
             l.past?` · <b style="color:#614588">عملية سابقة</b>`:""}${
             l.period?` · الاشتراك من ${esc(l.period.from)} إلى ${esc(l.period.to)}`:""}${
             l.channel?` · ${esc(l.channel)}`:""}${
@@ -5114,7 +5203,7 @@ function renderBooks(){
             l.manual&&canEdit?` <button class="pfbtn" data-mndel="${esc(String(l.orderId||"").replace(/^manual:/,""))}" style="font-size:11px;padding:2px 8px">احذف</button>`:""}</div>
           ${l.excluded?`<div class="pfrule" style="color:#962E37;font-weight:700">مستبعد من الحسابات${
             l.excludedNote?` · ${esc(l.excludedNote)}`:""}</div>`:""}</td>
-        <td class="num">${kwd(l.amount)}
+        <td class="num">${l.sessionOnly?"—":kwd(l.amount)}
           ${l.amountEdited&&!l.excluded?`<div class="pfrule">الأصلي ${esc(kwd(l.realAmount))}</div>`:""}
           ${canEdit&&!String(l.orderId).startsWith("manual:")?`<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">
             <button class="pfbtn" style="padding:3px 9px;font-size:11.5px" data-pfamt="${esc(l.orderId)}"
@@ -5282,7 +5371,7 @@ function renderBooks(){
   document.querySelectorAll("#bkRules .rulecard").forEach(ruleTotal);
 }
 
-const PF_KIND={book:"كتيّب",consult:"استشارة",call:"اتصال سريع",course:"ورشة / دورة",contract:"عقد",budget:"رفع للميزانية",tech:"خدمات تقنية"};
+const PF_KIND={book:"كتيّب",consult:"استشارة",call:"اتصال سريع",course:"ورشة / دورة",contract:"عقد",budget:"رفع للميزانية",tech:"خدمات تقنية",adjust:"تسوية"};
 const DELIV_AR={done:"خلّص جلساته",voucher:"ألغى وأخذ رصيد",pending:"لم تنتهي حتى الآن"};
 
 $("#bkMonth") && $("#bkMonth").addEventListener("change", ()=>loadBooks($("#bkMonth").value));
@@ -6396,6 +6485,8 @@ const PANELS = [
     load:()=>{ if(!FU) loadFollowUp(); } },
   { id:"profit",      group:"money",   icon:"💰", family:"money", allowed:()=>!!(DATA&&DATA.profitMember), load:()=>{ if(!PF) loadProfit(); } },
   { id:"books",       group:"money",   icon:"📊", family:"money", allowed:()=>!!(DATA&&DATA.seesBooks),    load:()=>{ if(!BK) loadBooks(); } },
+  /* 9 Dec 2026: what each consultant made from the month's consultations, client by client — غالية and the super admin */
+  { id:"teamcons",    group:"money",   icon:"👥", family:"money", allowed:()=>!!(DATA&&DATA.seesTeamCons), load:()=>{ if(!TC) loadTeamCons(); } },
   { id:"target",      group:"sales",  icon:"🎯", allowed:()=>!!(DATA&&(DATA.role==="all"||DATA.role==="sales")), load:()=>{ if(!TG) loadTarget(); } },
   { id:"careers",     group:"team",   icon:"🧑‍💼", allowed:()=>true },
   { id:"reports",     group:"daily",   icon:"📄", family:"rep", allowed:()=>gated("reports"), load:()=>{ if(DATA&&DATA.reportDuty&&!RD) loadReportDuty(); },
@@ -6405,7 +6496,7 @@ const PANELS = [
 ];
 let ST=null, FU=null, BS=null, RF=null;
 let IR=null, IRF="all", IROPEN=null;
-const FAMILY_LABEL = { events:"معلومات اللقاء", live:"البث المباشر", profit:"أرباحي", books:"حسابات الشركة",
+const FAMILY_LABEL = { events:"معلومات اللقاء", live:"البث المباشر", profit:"أرباحي", books:"حسابات الشركة", teamcons:"أرباح المستشارين",
   clients:"كل العملاء", myclinic:"حسابات عيادتي", reports:"تقارير الجلسات", inreports:"التقارير الداخلية",
   sales:"المبيعات", addsale:"＋ سجّل عملية بيع", composer:"رسالة جديدة", subscribers:"المشتركين بالنشرة",
   feedback:"الاستبيانات", bookrate:"تقييم الكتيّبات", quiz:"نتائج الاختبارات" };
@@ -7252,8 +7343,44 @@ function nbSyncSession(){
   $("#nbAmount").placeholder = p.priceTyped ? "اكتب السعر" : "";
   $("#nbAmount").value = later ? 0 : (p.priceTyped ? "" : listed);
   if(later){ const r=document.querySelector('input[name="nbPay"][value="cash"]'); if(r) r.checked=true; }
+  nbCastSync();
   nbHint();
 }
+
+/* ===== 9 Dec 2026 — who gives each session of the package, chosen at the sale =====
+   A session that several consultants may give has to be given a name on the booking
+   that brings the money in: the split is made that day, between those names. */
+function castOpen(p, idx){ return ((p&&p.sessions)||[]).map((x,i)=>({x,i})).filter(o=>o.i!==idx && (o.x.choices||[]).length>1); }
+function castNames(){ const m={}; document.querySelectorAll("#nbConsultant option, #beConsultant option").forEach(o=>{ if(o.value && !m[o.value]) m[o.value]=o.textContent.trim(); }); return m; }
+function castRead(sel){
+  const out={}; let missing="", n=0;
+  document.querySelectorAll(sel+" select[data-cast]").forEach(x=>{ n+=1; if(x.value) out[x.dataset.cast]=x.value; else if(!missing) missing=x.dataset.label||""; });
+  return { out, missing, n, picked:Object.keys(out).length };
+}
+function castFill(sel, p, idx, have, note, whose){
+  const w=$(sel); if(!w) return;
+  const open=p ? castOpen(p, idx) : [], nm=castNames();
+  /* what was picked is kept while the same booking, package and session are on screen — and only then */
+  const key=(whose||"")+"|"+((p&&p.key)||"")+"|"+idx;
+  const keep=(w.dataset.for===key) ? castRead(sel).out : {};
+  w.dataset.for=key;
+  w.hidden=!open.length;
+  w.innerHTML = open.length
+    ? `<label>من بيعطي باقي جلسات الباقة؟ <span>· ${esc(note||"الفلوس تنقسم على هالأسماء من يوم الدفع")}</span></label><div class="castrow">`+
+      open.map(o=>{ const cur=keep[o.i] || [].concat((have||{})[o.i]||[])[0] || "";
+        return `<span class="castone"><span>الجلسة ${o.i+1} · ${esc(o.x.label)}</span>
+          <select data-cast="${o.i}" data-label="${esc(o.x.label)}"><option value="">اختر…</option>${
+            (o.x.choices||[]).map(id=>`<option value="${esc(id)}"${cur===id?" selected":""}>${esc(nm[id]||id)}</option>`).join("")}</select></span>`; }).join("")+`</div>`
+    : "";
+}
+/* asked on the booking that carries the money: the first session, or any session a price is typed on */
+function nbCastSync(){
+  const p=nbCurrent(); if(!p) return;
+  const i=Number($("#nbSession").value||0);
+  const carries = i===0 || Number($("#nbAmount").value)>0;
+  castFill("#nbCast", carries ? p : null, i, null);
+}
+$("#nbAmount") && $("#nbAmount").addEventListener("input", nbCastSync);
 
 function nbHint(){
   const p=nbCurrent(); if(!p) return;
@@ -7300,6 +7427,9 @@ $("#nbCreate") && $("#nbCreate").addEventListener("click", async ()=>{
   $("#nbPayWrap").style.outline="";
   if(p.priceTyped && Number($("#nbSession").value||0)===0 && !(Number($("#nbAmount").value)>0))
     return nbMsg("اكتب السعر اللي اتفقتوا عليه مع العميل","err");
+  /* every session of the package has a name before the money comes in */
+  const nbCs=castRead("#nbCast");
+  if(!$("#nbCast").hidden && nbCs.missing) return nbMsg("اختر المستشار اللي بيعطي «"+nbCs.missing+"» — الفلوس تنقسم على الأسماء من يوم الدفع","err");
   const method = pay;
   const paid = method !== "link";
   const how = method==="deema" ? "بـ ديمة" : "مسبقاً";
@@ -7313,6 +7443,7 @@ $("#nbCreate") && $("#nbCreate").addEventListener("click", async ()=>{
       startIso:nbIso(dt,tm), mode:$("#nbMode").value,
       name, email, phone, amount:$("#nbAmount").value,
       notes:$("#nbNotes").value.trim(),
+      sessionCast: (!$("#nbCast").hidden && nbCs.picked) ? nbCs.out : undefined,
       paymentMethod: pay
     });
     const d=r.data||{};
@@ -7524,6 +7655,50 @@ $("#clList") && $("#clList").addEventListener("click", e=>{
   const c=(DATA.clients||[]).find(x=>x.id===card.dataset.cl); if(!c) return;
   openClient(c);
 });
+
+/* ===== 9 Dec 2026 — a client's name opens their journey, wherever it is written =====
+   Not only in «كل العملاء»: the diary, the sales lists, the money, the registers.
+   A name is recognised by what the page already knows (DATA.clients), so nothing new is
+   fetched and nothing shows that this login could not already open. Where two clients
+   share a name, an email or a number on the same row decides. */
+const CLX={ src:null, name:null };
+const clNorm=(t)=>String(t||"").replace(/\s+/g," ").trim();
+function clIndex(){
+  const list=(DATA&&DATA.clients)||[];
+  if(CLX.src===list && CLX.name) return CLX;
+  CLX.src=list; CLX.name=new Map();
+  list.forEach(c=>{ const n=clNorm(c.name); if(n.length<3) return; const a=CLX.name.get(n)||[]; a.push(c); CLX.name.set(n,a); });
+  return CLX;
+}
+function clStaffNames(){
+  const set=new Set();
+  document.querySelectorAll("#nbConsultant option, #beConsultant option").forEach(o=>set.add(clNorm(o.textContent)));
+  [((typeof BK!=="undefined"&&BK)||{}).members, ((typeof PF!=="undefined"&&PF&&PF.mine)||{}).people].forEach(a=>(a||[]).forEach(m=>set.add(clNorm(m.name))));
+  return set;
+}
+function clientAt(el){
+  if(!el || el.nodeType!==1 || !DATA || !(DATA.clients||[]).length) return null;
+  if(!panelAvailable("clients")) return null;                           /* only for who may open «العملاء» */
+  if(el.closest("button,a,input,select,textarea,label,option,summary b.nm,#clModalBody,#clList,#dashTabs,.subtabs,[data-noclient]")) return null;
+  /* the element has to hold the name itself, not merely contain it somewhere below */
+  const marked=el.closest("[data-cname]");
+  const txt=clNorm(marked ? marked.textContent : [...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join(" "));
+  if(txt.length<3 || txt.length>70) return null;
+  if(clStaffNames().has(txt)) return null;                               /* a consultant's name is not a client's */
+  const hits=clIndex().name.get(txt); if(!hits) return null;
+  if(hits.length===1) return { c:hits[0], el:marked||el };
+  const row=(el.closest("tr,li,details,.card")||el.parentElement||el).textContent.toLowerCase(), digits=row.replace(/\D/g,"");
+  const one=hits.find(c=>(c.emails||[]).some(e=>e && row.indexOf(String(e).toLowerCase())!==-1) ||
+                         (c.phones||[]).some(p=>{ const t=String(p).replace(/\D/g,"").slice(-8); return t.length===8 && digits.indexOf(t)!==-1; }));
+  return { c:one||hits[0], el:marked||el };
+}
+document.addEventListener("mouseover", e=>{ const h=clientAt(e.target); if(h && !h.el.classList.contains("cl-go")){ h.el.classList.add("cl-go"); h.el.title="افتح رحلة العميل"; } });
+document.addEventListener("click", e=>{
+  if(e.defaultPrevented || e.button) return;
+  const h=clientAt(e.target); if(!h) return;
+  e.preventDefault(); e.stopPropagation();
+  openClient(h.c);
+}, true);
 
 function openClient(c){
   const counts=c.counts||{};
@@ -8995,7 +9170,15 @@ function bePkgPicked(){
   }
   bePkgHint();
 }
+/* the names the money is split between: shown to full access, on the booking that carries the money */
+function beCastSync(){
+  const b=BE_ROW||{}, p=bePkgNow();
+  const show = seesMoney() && !isCons() && p && beCarries(b);
+  const idx=Number($("#beSess").value||0);
+  castFill("#beCast", show ? p : null, idx, (p && p.key===b.packageId) ? b.sessionCast : null, "تغييرها يعيد تقسيم المبلغ بالشهر اللي اندفع فيه", "edit:"+(b.id||""));
+}
 function bePkgHint(){
+  beCastSync();
   const el=$("#bePkgHint"); if(!el) return;
   const p=bePkgNow(), b=BE_ROW||{};
   if(!p || !(bePkgMoved() || beSessMoved())){ el.hidden=true; el.textContent=""; return; }
@@ -9091,10 +9274,17 @@ $("#beSave") && $("#beSave").addEventListener("click", async ()=>{
     const p=bePkgNow()||{}, s=(p.sessions||[])[Number($("#beSess").value||0)]||{};
     if(!confirm(`تأكيد: تتغيّر الباقة من «${(BE_ROW&&BE_ROW.packageName)||"—"}» إلى «${p.name||""}»${s.label?" · "+s.label:""}${seesMoney()?`\nالمبلغ: ${$("#beAmount").value} د.ك`:""}\n\nيتحدّث معها ملف العميل وعيادتي وحسابات الشركة.`)) return;
   }
+  /* the names: all of them or none — and all of them when the package changes */
+  const beCs=castRead("#beCast"), beCastOn=!$("#beCast").hidden && beCs.n>0;
+  if(beCastOn && beCs.missing && (beCs.picked || pkMoved)){
+    $("#beMsg").textContent="اختر المستشار اللي بيعطي «"+beCs.missing+"»"; $("#beMsg").className="addmsg err"; return; }
+  const beWas=JSON.stringify(Object.fromEntries(Object.entries((BE_ROW&&BE_ROW.sessionCast)||{}).map(([k,v])=>[k,[].concat(v)[0]||""]).filter(([k])=>beCs.out[k]!==undefined)));
+  const beCastSend = beCastOn && beCs.picked && (pkMoved || JSON.stringify(beCs.out)!==beWas);
   const btn=$("#beSave"); btn.disabled=true; const t=btn.textContent; btn.textContent="جارٍ الحفظ…";
   try{
     const r=await updateStaffBooking({
       orderId:BEID,
+      sessionCast: beCastSend ? beCs.out : undefined,
       consultantId:$("#beConsultant").value, mode:$("#beMode").value,
       startIso: (dt&&tm) ? nbIso(dt,tm) : undefined,
       name, email, phone:$("#bePhone").value.trim(),
@@ -10351,6 +10541,8 @@ $("#grpFlt") && $("#grpFlt").addEventListener("click",e=>{
       <!-- 7 Dec 2026: the package itself, and which of its sessions this hour is -->
       <div class="addf"><label>الباقة</label><select id="bePkg"></select></div>
       <div class="addf"><label>الجلسة</label><select id="beSess"></select></div>
+      <!-- 9 Dec 2026: the names the money is split between — full access only -->
+      <div class="castbox" id="beCast" hidden></div>
       <div class="addf"><label>الاستشاري</label>
         <select id="beConsultant" class="consultsel"></select></div>
       <div class="addf"><label>الطريقة</label>
