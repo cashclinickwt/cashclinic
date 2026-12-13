@@ -10269,9 +10269,24 @@ $("#cmpSend") && $("#cmpSend").addEventListener("click", async ()=>{
     /* a draft that has gone out is not a draft any more */
     if(CMPDRAFT){ try{ await deleteCampaignDraft({ id:CMPDRAFT }); }catch(e){} CMPDRAFT=""; await cmpLoadDrafts(); }
     const probs=d.problems||[];
-    cStat(d.sent?"ok":"err",(d.sent?"تم الإرسال ✓ — ":"ما انرسل شي للحين — ")+(d.sent||0)+" مستلم"+(d.failed?" (و"+d.failed+" رجّعت خطأ — شيك «المرسل» بالإيميل قبل ما تعيد، يمكن وصلت)":"")+(d.queued?" · و"+d.queued+" بالانتظار، ينرسلون باچر الساعة ١٠ الصبح تلقائياً":"")+(d.alreadyQueued?" · "+d.alreadyQueued+" كانوا بالانتظار من قبل لنفس الرسالة، ما تكررت لهم":"")+(d.skippedUnsub?" · "+d.skippedUnsub+" ما انرسل لهم لأنهم ألغوا اشتراكهم":""));
+    /* 13 Dec 2026: a long list is not finished by the press — the rest goes
+       out by itself, and the line says so instead of leaving it to be guessed */
+    const rest = d.queued ? (
+        d.why==="time"      ? " · الباقي "+fmt(d.queued)+" يكمل بروحه بالخلفية (دفعة كل ٥ دقايق) — تقدر تسكّر الصفحة، ولا تعيد الإرسال"
+      : d.why==="allowance" ? " · "+fmt(d.queued)+" بالانتظار لأن صناديق الإرسال خلّصت حد اليوم — يكملون بروحهم باچر من ٩ الصبح"
+      : d.why==="login"     ? " · "+fmt(d.queued)+" بالانتظار لأن صناديق الإرسال ما قبلت الدخول — اضغط «افحص صناديق الإرسال»"
+      :                       " · "+fmt(d.queued)+" بالانتظار، يكملون بروحهم" ) : "";
+    cStat(d.sent?"ok":(d.queued?"info":"err"),(d.sent?"تم الإرسال ✓ — ":"ما انرسل شي للحين — ")+fmt(d.sent||0)+" مستلم"+(d.failed?" (و"+d.failed+" رجّعت خطأ — شيك «المرسل» بالإيميل قبل ما تعيد، يمكن وصلت)":"")+rest
+      +(d.notSent?" · "+fmt(d.notSent)+" ما انرسل لهم لأن المرفق كبير والوقت خلص — اضغط إرسال مرة ثانية ويكمل للباقي بس":"")
+      +(d.alreadySent?" · "+fmt(d.alreadySent)+" وصلتهم نفس الرسالة من قبل، ما تكررت لهم":"")
+      +(d.alreadyQueued?" · "+fmt(d.alreadyQueued)+" كانوا بالانتظار من قبل لنفس الرسالة، ما تكررت لهم":"")+(d.skippedUnsub?" · "+d.skippedUnsub+" ما انرسل لهم لأنهم ألغوا اشتراكهم":""));
     cmpProblems(probs);
-  }catch(e){ cStat("err",(e&&e.message)||"صار خطأ، حاول مرة ثانية"); }
+  }catch(e){
+    /* the server may still be working when the page stops waiting: say what
+       to do, because pressing send again is the one thing not to do */
+    const late=/deadline-exceeded/i.test(String((e&&(e.code||""))+" "+((e&&e.message)||"")));
+    cStat("err", late ? "الطلب طوّل وما وصلنا الرد — لا تعيد الإرسال. اضغط «افحص صناديق الإرسال» وتشوف شكثر انرسل، والباقي يكمل بروحه." : ((e&&e.message)||"صار خطأ، حاول مرة ثانية"));
+  }
   finally{ $("#cmpSend").disabled=false; }
 });
 
@@ -10357,7 +10372,10 @@ $("#cmpCheck") && $("#cmpCheck").addEventListener("click", async ()=>{
     const d=(await checkCampaignSenders({})).data||{};
     box.innerHTML=`<div class="cmp-hint" style="margin-top:8px;line-height:2">`+(d.senders||[]).map(x=>
       `${x.ok?"✅":"⛔"} <b dir="ltr">${esc(x.user)}</b>${x.main?" (صندوق الكتب)":""} — ${x.ok?"يدخل عادي · باقي له اليوم "+fmt(x.left)+" من "+fmt(x.cap):"جوجل رافض الدخول: "+`<span dir="ltr">${esc(x.error)}</span>`}`).join("<br>")+
-      (d.waiting?`<br>⏳ ${fmt(d.waiting)} مستلم بالانتظار لباچر الساعة ١٠ الصبح`:"")+`</div>`;
+      (d.running||[]).map(c=>`<br>📨 «${esc(c.subject)}» — انرسل ${fmt(c.sent)} من ${fmt(c.total)} · باقي ${fmt(c.left)}`
+        +(c.why==="allowance"?" (ينتظر حد باچر)":c.why==="login"?" (الصناديق رافضة الدخول)":" (يكمل بروحه، دفعة كل ٥ دقايق من ٩ الصبح لـ٩ المسا)")
+        +(c.failed?` · ${fmt(c.failed)} رجّعت خطأ`:"")+(c.unconfirmed?` · ${fmt(c.unconfirmed)} غير مؤكد`:"")).join("")+
+      ((d.waiting && !(d.running||[]).length)?`<br>⏳ ${fmt(d.waiting)} مستلم بالانتظار`:"")+`</div>`;
   }catch(e){ box.innerHTML=`<div class="cmp-status err" style="display:block">${esc((e&&e.message)||"تعذّر الفحص")}</div>`; }
   finally{ b.disabled=false; b.textContent=t0; }
 });
