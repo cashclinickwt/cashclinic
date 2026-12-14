@@ -117,7 +117,7 @@
         </ul>
         <div class="sh-only">للسيدات فقط · العدد محدود 5 مقاعد</div>
         <div class="sh-btns">
-          <a class="sh-btn p" href="#reg">احجزي مقعدج المجاني ↓</a>
+          <a class="sh-btn p" href="#reg" id="shGo">احجزي مقعدج المجاني ↓</a>
           <a class="sh-btn g" href="https://wa.me/96522260820?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%A8%D9%8A%20%D8%A3%D8%B3%D8%AC%D9%84%20%D9%81%D9%8A%20%C2%AB%D8%B3%D8%A7%D8%B9%D8%A9%20%D9%85%D8%B9%20%D8%B3%D8%A7%D8%B1%D8%A9%C2%BB" target="_blank" rel="noopener">اسألينا واتساب</a>
         </div>
       </div>
@@ -146,8 +146,8 @@
 
 <section class="crs-reg crs-sec" id="reg">
   <div class="cc-wrap">
-    <h2 class="crs-sec-t">احجزي مقعدج المجاني</h2>
-    <p class="crs-sec-sub">خمس مقاعد بس، واللي تسجل أول يثبت مكانها. للاستفسار واتساب 22260820.</p>
+    <h2 class="crs-sec-t" id="regT">احجزي مقعدج المجاني</h2>
+    <p class="crs-sec-sub" id="regSub">خمس مقاعد بس، واللي تسجل أول يثبت مكانها. للاستفسار واتساب 22260820.</p>
     <div class="crs-regcard">
       <div class="crs-fld"><label for="cName">الاسم</label><input id="cName" type="text" autocomplete="name" placeholder="اسمج الكامل"></div>
       <div class="crs-fld"><label for="cEmail">الإيميل</label><input id="cEmail" type="email" autocomplete="email" placeholder="example@email.com" style="direction:ltr;text-align:right"></div>
@@ -273,10 +273,21 @@ function markFull(){
   seats(0,5);
   const b=$("#payBtn"); b.disabled=true; b.textContent="اكتمل العدد"; b.dataset.full="1";
 }
+/* the five seats are taken and the waiting list is open (14 Dec 2026): the
+   same form takes her name for the list, and says so before she fills it */
+let WAITING=false;
+function openWaitlist(){
+  WAITING=true; seats(0,5);
+  const box=$("#shSeats"); if(box) box.querySelector("b").textContent="اكتمل العدد · قائمة الانتظار مفتوحة";
+  $("#regT").textContent="سجلي بقائمة الانتظار";
+  $("#regSub").textContent="المقاعد الخمسة اكتملت. سجلي اسمج بقائمة الانتظار، ولو فضى مقعد نتواصل معاج واتساب بالترتيب.";
+  $("#shGo").textContent="سجلي بقائمة الانتظار ↓";
+  const b=$("#payBtn"); b.disabled=false; delete b.dataset.full; b.textContent="سجليني بقائمة الانتظار";
+}
 /* seats left, from the register itself */
 try{
   const d=((await httpsCallable(getFunctions(app,CONFIG.functionsRegion),"getEventPublic")({eventId:EVENT_ID})).data)||{};
-  if(d.seatsLeft!=null){ if(d.seatsLeft<=0) markFull(); else seats(d.seatsLeft, d.seats||5); }
+  if(d.seatsLeft!=null){ if(d.seatsLeft<=0){ if(d.waitlist) openWaitlist(); else markFull(); } else seats(d.seatsLeft, d.seats||5); }
 }catch(e){}
 function showErr(m){ const b=$("#regErr"); b.textContent=m||""; b.style.display=m?"block":"none"; }
 
@@ -302,6 +313,16 @@ $("#payBtn").addEventListener("click", async ()=>{
     const r=await registerEvent({ eventId:EVENT_ID, name, email, phone:"+"+cc+local,
       audience:($("#cAud").value||"").trim(), goal:($("#cGoal").value||"").trim() });
     const d=(r&&r.data)||{};
+    /* the last seat can go while she is filling the form: the server says which it was */
+    if(d.waiting){
+      openWaitlist();
+      document.querySelector(".crs-regcard").innerHTML =
+        '<h3 style="margin:0 0 10px;font-size:22px;font-weight:700;color:var(--cc-ink)">انضفتي لقائمة الانتظار</h3>'
+        + '<p style="margin:0 0 10px;font-size:15px;line-height:1.9;color:var(--cc-grey-600)">ترتيبج بالقائمة: <b>'+(Number(d.place)||1)+'</b>'+(d.again?" — اسمج مسجل من قبل ومكانج محفوظ.":".")+'</p>'
+        + '<p style="margin:0;font-size:15px;line-height:1.9;color:var(--cc-grey-600)">هذا <b>مو تأكيد مقعد</b>. لو فضى مقعد نتواصل معاج واتساب، والمقعد يتأكد لما توصلج رسالة التأكيد.</p>';
+      document.querySelector(".crs-regcard").scrollIntoView({behavior:"smooth",block:"center"});
+      return;
+    }
     document.querySelector(".crs-regcard").innerHTML =
       '<h3 style="margin:0 0 10px;font-size:22px;font-weight:700;color:var(--cc-ink)">تم حجز مقعدج</h3>'
       + '<p style="margin:0;font-size:15px;line-height:1.9;color:var(--cc-grey-600)">'

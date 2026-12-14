@@ -24,6 +24,14 @@
   .spin{width:42px;height:42px;border:4px solid var(--g200);border-top-color:var(--teal);border-radius:50%;margin:0 auto 22px;animation:r 1s linear infinite}
   @keyframes r{to{transform:rotate(360deg)}}
   .wa{margin-top:16px;font-size:13px}.wa a{color:var(--teal);font-weight:600;text-decoration:none}
+  /* the receipt: what was paid, for what, when — so the screen can be sent to us as it is (14 Dec 2026) */
+  .rc{margin:18px 0 4px;border:1px solid var(--g200);border-radius:16px;background:var(--g050);padding:6px 18px;text-align:start}
+  .rc div{display:flex;justify-content:space-between;gap:14px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--g200);font-size:14px}
+  .rc div:last-of-type{border-bottom:0}
+  .rc span{color:var(--g500);flex:none}
+  .rc b{color:var(--purple);font-weight:600;text-align:end;min-width:0;overflow-wrap:anywhere}
+  .rc .amt b{font-size:19px}
+  .rc p{font-size:12.5px;margin:2px 0 10px;text-align:center}
 </style>
 </head>
 <body>
@@ -45,8 +53,22 @@ const getOrderStatus=httpsCallable(getFunctions(app,CONFIG.functionsRegion),"get
 const card=document.getElementById("card");
 const orderId=new URLSearchParams(location.search).get("order");
 let productName="الكتاب";
-  let orderKind="book", orderMode=null, orderTool="", orderWho="", orderStart="", giftTo="", giftMailed=false, orderAmount=0;
+  let orderKind="book", orderMode=null, orderTool="", orderWho="", orderStart="", giftTo="", giftMailed=false, orderAmount=0, orderPaidAt=0;
 const L='<div class="lock"><img src="cc-mark.png" alt="Cash Clinic"><span class="wm">cash <b>clinic</b></span></div>';
+/* what was paid — shown on every paid screen, only when the server gave an amount */
+function receipt(){
+  if(!(orderAmount>0)) return "";
+  const esc=t=>String(t||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  let when=""; try{ when=new Date(orderPaidAt||Date.now()).toLocaleString("ar-KW-u-nu-latn",{day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit",timeZone:"Asia/Kuwait"}); }catch(e){}
+  const what=productName&&productName!=="الكتاب"?productName:"";
+  return `<div class="rc">
+    <div class="amt"><span>المبلغ المدفوع</span><b>${esc(String(Math.round(orderAmount*1000)/1000))} د.ك</b></div>
+    ${what?`<div><span>عن</span><b>${esc(what)}</b></div>`:""}
+    ${when?`<div><span>التاريخ</span><b>${esc(when)}</b></div>`:""}
+    ${orderId?`<div><span>رقم الطلب</span><b dir="ltr">${esc(orderId)}</b></div>`:""}
+    <p>صوّر هالصفحة واحتفظ فيها كإيصال — وتقدر ترسلها لنا إذا احتجت.</p>
+  </div>`;
+}
 /* a consultation: its own screen, not the book's (12 Nov 2026) */
 function whenLabel(){
   if(!orderStart) return "";
@@ -63,6 +85,7 @@ function okBooking(){
   <p>${modeLine}</p>
   <p>وصلك تأكيد الموعد على إيميلك، وفيه أسئلة قصيرة قبل الجلسة — عبّها عشان مستشارك يعرف وضعك قبل ما تلتقون. لو ما لقيت الرسالة، تأكد من <b>Spam / المهملات</b>.</p>
   <p style="margin-top:18px"><a href="../clinic/" style="display:inline-block;background:#2F1748;color:#fff;text-decoration:none;border-radius:999px;padding:12px 26px;font-weight:600">شوف موعدك في عيادتي</a></p>
+  ${receipt()}
   <div class="wa">تبي تغيّر الموعد أو عندك سؤال؟ <a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener">راسلنا واتساب</a></div>`;
 }
 function ok(){
@@ -73,6 +96,7 @@ function ok(){
     card.innerHTML=L+`<div class="ic ok">✓</div><h1>تم الدفع بنجاح 🎉</h1>
   <p>وصلتنا دفعتك${orderAmount?" <b>"+esc(orderAmount)+" د.ك</b>":""} عن <span class="mail">${esc(productName&&productName!=="الكتاب"?productName:"طلبك")}</span>.</p>
   <p>فريقنا وصله إشعار بالدفع، وبيكمل معك على الواتساب.</p>
+  ${receipt()}
   <div class="wa">أي مساعدة؟ <a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener">راسلنا واتساب</a></div>`;
     return;
   }
@@ -83,6 +107,7 @@ function ok(){
   <p>قسيمة <span class="mail">${esc(productName)}</span>${giftTo?" لـ <b>"+esc(giftTo)+"</b>":""}.</p>
   <p>أرسلنا كود القسيمة لإيميلك${giftMailed?"، ووصل للي الهدية له بعد":" — عطه الكود، وهو يكلمنا عشان يستخدمها"}.</p>
   <p>لو ما لقيت الرسالة، تأكد من <b>Spam / المهملات</b>.</p>
+  ${receipt()}
   <div class="wa">أي مساعدة؟ <a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener">راسلنا واتساب</a></div>`;
     return;
   }
@@ -95,6 +120,7 @@ function ok(){
   ${isGold?`<p>أول شهر مشمول، وبعدها تكمل بـ 3 د.ك بالشهر إذا اشتركت 4 أشهر أو 5 د.ك شهر بشهر — وبنذكرك قبل لا يخلص.</p>`:""}
   ${isApp?`<p>أول شهر مشمول، وبعدها تكمل بـ 7 د.ك بالشهر أو 15 د.ك لثلاث شهور — وبنذكرك قبل لا يخلص.</p>`:""}
   <p style="margin-top:18px"><a href="../clinic/${isApp?"app":(orderTool||"ramadan")}.html" style="display:inline-block;background:#2F1748;color:#fff;text-decoration:none;border-radius:999px;padding:12px 26px;font-weight:600">${isApp?"افتح متابعة كاش":isGold?"افتح ذهبي في عيادتي":"افتح الخطة في عيادتي"}</a></p>
+  ${receipt()}
   <div class="wa">أي مساعدة؟ <a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener">راسلنا واتساب</a></div>`;
     return;
   }
@@ -106,12 +132,14 @@ function ok(){
   <p>سجّلناك في <span class="mail">${productName||"الورشة"}</span> ومقعدك محجوز.</p>
   <p>${modeLine}</p>
   <p>وصلتك رسالة تأكيد على إيميلك — لو ما لقيتها، تأكد من <b>Spam / المهملات</b>.</p>
+  ${receipt()}
   <div class="wa">أي مساعدة؟ <a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener">راسلنا واتساب</a></div>`;
     return;
   }
   card.innerHTML=L+`<div class="ic ok">✓</div><h1>تم الدفع بنجاح 🎉</h1>
   <p>أرسلنا لك <span class="mail">${productName}</span> على إيميلك مباشرة.</p>
   <p>لو ما وصلتك الرسالة خلال دقائق، تأكد من صندوق <b>Spam / المهملات</b>.</p>
+  ${receipt()}
   <div class="wa">أي مساعدة؟ <a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener">راسلنا واتساب</a></div>`;}
 function pending(){card.innerHTML=L+`<div class="ic wait">⏳</div><h1>استلمنا طلبك</h1>
   <p>${orderKind==="course"?"نأكد الدفعة الحين، وبتوصلك رسالة تأكيد التسجيل على إيميلك خلال دقائق.":orderKind==="digital"?"نأكد الدفعة الحين، وبتنفتح لك في عيادتي خلال دقائق.":orderKind==="booking"?"نأكد الدفعة الحين، وبيوصلك تأكيد موعدك على إيميلك خلال دقائق.":orderKind==="service"?"نأكد الدفعة الحين، وفريقنا بيكمل معك على الواتساب.":orderKind==="book"?"نأكد الدفعة الحين، وبيوصلك الكتاب على إيميلك خلال دقائق.":"نأكد الدفعة الحين، وبتوصلك رسالة التأكيد على إيميلك خلال دقائق."}</p>
@@ -131,6 +159,7 @@ async function poll(t=0){
       if(r.data.toName) giftTo=String(r.data.toName);
       if(r.data.toMailed) giftMailed=true;
       if(r.data.amount) orderAmount=Number(r.data.amount)||0;
+      if(r.data.paidAt) orderPaidAt=Number(r.data.paidAt)||0;
     if(s==="paid"){ok();return;} if(["failed","declined","cancelled"].includes(s)){fail();return;}
   }catch(e){console.warn(e);}
   if(t<8){setTimeout(()=>poll(t+1),2500);}else{pending();}

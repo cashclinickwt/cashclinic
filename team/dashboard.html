@@ -2244,6 +2244,7 @@ const sendCampaign=httpsCallable(getFunctions(app,CONFIG.functionsRegion),"sendC
 const setLiveConfig=httpsCallable(getFunctions(app,CONFIG.functionsRegion),"setLiveConfig");
 const moderateLiveQuestion=httpsCallable(getFunctions(app,CONFIG.functionsRegion),"moderateLiveQuestion");
 const fixRegistrantEmail=httpsCallable(getFunctions(app,CONFIG.functionsRegion),"fixRegistrantEmail");
+const seatWaiting=httpsCallable(getFunctions(app,CONFIG.functionsRegion),"seatWaiting");
 const setConsultantSchedule=httpsCallable(getFunctions(app,CONFIG.functionsRegion),"setConsultantSchedule");
 const addBookingNote=httpsCallable(getFunctions(app,CONFIG.functionsRegion),"addBookingNote");
 const setSubscriptionStart=httpsCallable(getFunctions(app,CONFIG.functionsRegion),"setSubscriptionStart");
@@ -7109,12 +7110,16 @@ function renderEvents(){
   renderEventFix(regs);
   renderEventChart(regs);
   const showEv = (EVFILTER==="__all");
+  /* a waiting list (14 Dec 2026): each name carries its place, oldest first, and a button that gives her the seat */
+  const waitPlace={};
+  ((DATA.events&&DATA.events.regs)||[]).filter(r=>r.waiting).sort((a,b)=>(a.when||0)-(b.when||0))
+    .forEach(r=>{ const k="n:"+r.eventId; waitPlace[k]=(waitPlace[k]||0)+1; waitPlace[r.id]=waitPlace[k]; });
   $("#eventTbl").innerHTML=`<table><thead><tr>
       <th>التاريخ</th>${showEv?"<th>اللقاء</th>":""}<th>الاسم</th><th>هل هو؟</th><th>الهدف من التسجيل</th><th>الجوال</th><th>البريد</th></tr></thead><tbody>`+
     regs.map(r=>`<tr>
       <td class="num">${dt(r.when)}</td>
       ${showEv?`<td>${esc(r.eventName)||"—"}</td>`:""}
-      <td>${esc(r.name)||"—"}${r.vip?' <span class="badge" style="background:#D3A146;color:#2F1749">VIP</span>':""}${r.paid?' <span class="badge" style="background:#2F8789;color:#fff">مدفوع</span>':""}${r.invited?' <span class="badge" style="background:#962E37;color:#fff">دعوة</span>':""}${Number(r.seats)===2?` <span class="badge" style="background:#5B5566;color:#fff">شخصين</span><div style="font-size:12.5px;color:var(--muted)">الشخص الثاني: ${esc(r.guestName)||"—"}</div>`:""}</td>
+      <td>${esc(r.name)||"—"}${r.vip?' <span class="badge" style="background:#D3A146;color:#2F1749">VIP</span>':""}${r.paid?' <span class="badge" style="background:#2F8789;color:#fff">مدفوع</span>':""}${r.invited?' <span class="badge" style="background:#962E37;color:#fff">دعوة</span>':""}${r.waiting?` <span class="badge" style="background:#8A6410;color:#fff">انتظار · ${waitPlace[r.id]||""}</span> <button type="button" class="report-btn" data-seat="${esc(r.id)}" style="padding:4px 12px;font-size:12.5px">أعطها المقعد</button>`:""}${Number(r.seats)===2?` <span class="badge" style="background:#5B5566;color:#fff">شخصين</span><div style="font-size:12.5px;color:var(--muted)">الشخص الثاني: ${esc(r.guestName)||"—"}</div>`:""}</td>
       <td>${esc(r.audience)||"—"}</td>
       <td style="white-space:normal;max-width:260px">${esc(r.goal)||"—"}</td>
       <td class="num">${esc(r.phone)||"—"}</td>
@@ -9983,6 +9988,20 @@ async function refreshLive(){
 /* ================= EVENT EMAIL REPAIR ================= */
 const FIXED_LOCAL={};
 
+/* «أعطها المقعد»: her row moves from the waiting list to the event and she gets the confirmation */
+document.addEventListener("click", async (ev)=>{
+  const b=ev.target.closest&&ev.target.closest("[data-seat]"); if(!b) return;
+  const id=b.dataset.seat, r=((DATA.events&&DATA.events.regs)||[]).find(x=>x.id===id); if(!r) return;
+  if(!confirm("تعطين المقعد لـ «"+(r.name||"")+"»؟\nبتنتقل من قائمة الانتظار لقائمة الحضور وتوصلها رسالة تأكيد المقعد على إيميلها.")) return;
+  b.disabled=true; const t0=b.textContent; b.textContent="لحظة…";
+  try{
+    const d=(await seatWaiting({id})).data||{};
+    const sib=((DATA.events&&DATA.events.regs)||[]).find(x=>x.eventId===d.eventId&&x.id!==id);
+    r.waiting=false; r.eventId=d.eventId||r.eventId; if(sib) r.eventName=sib.eventName;
+    renderEvents();
+    alert(d.mailed===false?"انحجز لها المقعد، بس رسالة التأكيد ما انرسلت — كلميها واتساب.":"انحجز لها المقعد ووصلتها رسالة التأكيد ✓");
+  }catch(e){ b.disabled=false; b.textContent=t0; alert((e&&e.message)||"صار خطأ، حاول مرة ثانية"); }
+});
 function renderEventFix(regs){
   const box=$("#eventFix"); if(!box) return;
   const bad=(regs||[]).filter(r=>!FIXED_LOCAL[r.id] && (r.emailBad || r.emailFix));
