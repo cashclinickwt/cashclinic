@@ -1920,6 +1920,16 @@
         </div>
         <button class="bksave" id="blkAdd" style="margin-top:8px;padding:9px 20px;font-size:13.5px">أقفل هذي الفترة</button>
         <div class="bkchips" id="blkList"></div>
+        <!-- 19 Dec 2026: a stretch of dates on which only one kind of session is taken -->
+        <h4 style="margin-top:14px">فترات نوع واحد</h4>
+        <div class="bkhint">العيادة مفتوحة بهالأيام بس لنوع واحد: أونلاين بس أو حضوري بس. النوع الثاني ما ينحجز فيها، لا من العملاء ولا من الفريق.</div>
+        <div class="bktime">
+          <div class="bkf"><label>من</label><input id="perFrom" type="date"></div>
+          <div class="bkf"><label>إلى</label><input id="perTo" type="date"></div>
+        </div>
+        <div class="bkf"><label>المفتوح فيها</label><select id="perOpen"><option value="online">أونلاين بس</option><option value="present">حضوري بس</option></select></div>
+        <button class="bkday" id="perAdd" type="button" style="border-color:var(--auber);color:var(--auber)">أضف الفترة</button>
+        <div class="bkchips" id="perList" style="margin-top:10px"></div>
         <h4 style="margin-top:14px">موعد خارج الجدول</h4>
         <div class="bktime">
           <div class="bkf"><label>التاريخ</label><input id="exDate" type="date"></div>
@@ -8750,6 +8760,9 @@ function paintSchedule(){
     const days  = r.dates.length>1 ? ` <span style="opacity:.7">(${r.dates.length} يوم)</span>` : "";
     return `<span class="bkchip">${esc(label)}${days}<button type="button" data-blkrun="${esc(r.dates.join(","))}">×</button></span>`;
   }).join("") || '<span class="muted" style="font-size:12.5px">ما في أيام مقفلة</span>';
+  $("#perList").innerHTML=(sc.periods||[]).map((x,i)=>
+    `<span class="bkchip">${esc(x.from)} ← ${esc(x.to)} · ${x.open==="online"?"أونلاين بس":"حضوري بس"}<button type="button" data-per="${i}">×</button></span>`
+  ).join("") || '<span class="muted" style="font-size:12.5px">ما في فترات</span>';
   /* the weekday picker is an INPUT, not saved state, so it is redrawn empty
      on every repaint — which is also what clears it after an add */
   dayBtns("#brDays", []);
@@ -8885,6 +8898,23 @@ $("#blkList") && $("#blkList").addEventListener("click",e=>{
   BKSCHED.blocked=BKSCHED.blocked.filter(x=>!gone.has(x));
   paintSchedule();
 });
+$("#perAdd") && $("#perAdd").addEventListener("click",()=>{
+  if(!BKSCHED) return;
+  const a=$("#perFrom").value, b=$("#perTo").value, open=$("#perOpen").value;
+  if(!a||!b) return bkMsg("اختر تاريخ البداية والنهاية",false);
+  if(b<a)    return bkMsg("تاريخ النهاية قبل البداية",false);
+  BKSCHED.periods=(BKSCHED.periods||[]);
+  if(BKSCHED.periods.some(x=>a<=x.to && b>=x.from)) return bkMsg("في فترة ثانية تتداخل مع هالتواريخ .. امسحها أول",false);
+  if(BKSCHED.periods.length>=40) return bkMsg("وصلت الحد الأقصى للفترات .. امسح فترة قديمة أول",false);
+  BKSCHED.periods.push({from:a,to:b,open}); BKSCHED.periods.sort((x,y)=>x.from<y.from?-1:1);
+  $("#perFrom").value=""; $("#perTo").value="";
+  paintSchedule();
+  bkMsg("انضافت الفترة .. اضغط «احفظ الجدول» عشان تنحفظ.",true);
+});
+$("#perList") && $("#perList").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-per]"); if(!b||!BKSCHED) return;
+  (BKSCHED.periods||[]).splice(Number(b.dataset.per),1); paintSchedule();
+});
 $("#brDays") && $("#brDays").addEventListener("click",e=>{ const b=e.target.closest(".bkday"); if(b) b.classList.toggle("on"); });
 
 $("#brAdd") && $("#brAdd").addEventListener("click",()=>{
@@ -8925,6 +8955,7 @@ $("#bkSave") && $("#bkSave").addEventListener("click",async()=>{
       meetUrl:$("#onMeet").value.trim(), location:$("#prLoc").value.trim(),
       blocked:(BKSCHED&&BKSCHED.blocked)||[], extra:(BKSCHED&&BKSCHED.extra)||[],
       breaks:(BKSCHED&&BKSCHED.breaks)||[],
+      periods:(BKSCHED&&BKSCHED.periods)||[],
     });
     if(r.data&&r.data.ok){ DATA.bookings.schedules[BKWHO]=r.data.schedule; BKSCHED=r.data.schedule; paintSchedule();
       bkMsg("انحفظ الجدول ✅ صفحة الحجز تحدثت على طول.",true); }
@@ -9464,6 +9495,11 @@ function bkBreaksOn(key){
     b.date ? b.date===key : (b.days||[]).indexOf(w)!==-1);
 }
 
+/* mirrors periodClosing() on the server: this kind of session is not taken on this day */
+function bkPeriodClosing(key,mode){
+  if(mode!=="online"&&mode!=="present") return null;
+  return ((BKSCHED&&BKSCHED.periods)||[]).find(x=>key>=x.from && key<=x.to && x.open!==mode)||null;
+}
 function bkCalWorks(key){
   if(!BKSCHED) return false;
   const w=bkWeekday(key);
@@ -9479,6 +9515,7 @@ function bkCalFree(key){
   ["online","present"].forEach(mode=>{
     const r=BKSCHED[mode];
     if(!r || r.enabled===false || (r.days||[]).indexOf(w)===-1) return;
+    if(bkPeriodClosing(key,mode)) return;
     const hh=(r.hours&&r.hours[w])||r;
     const a=bkMinOf(hh.start), b=bkMinOf(hh.end);
     for(let m=a; m+step<=b; m+=step){
