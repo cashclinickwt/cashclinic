@@ -6468,16 +6468,16 @@ function gsOpen(r){
    newsletter and the courses — and never see المبيعات، الاختبارات، التوظيف،
    البث or التقارير. Consultants see their own diary, their own feedback,
    their own money. Full access sees everything. */
-const SALES_PANELS = ["home","sales","addsale","salesteam","clients","bookings","events","subscribers","courses","composer","feedback","bookrate","tasks","meetings","ideas","target","profit","notify","inreports"];
+const SALES_PANELS = ["home","sales","addsale","salesteam","clients","bookings","events","subscribers","courses","composer","feedback","bookrate","tasks","meetings","ideas","target","profit","notify","inreports","monthly"];
 /* عبدالعزيز — his own work, writing to the list, and the shared board.
    No diary: he takes no bookings. */
 /* 1 Nov 2026: and his own diary — his working week, his calendar, moving
    and cancelling his own sessions — plus the reports on his package files */
-const CONSULTANT_PANELS = ["home","bookings","composer","subscribers","tasks","meetings","ideas","notify","reports","inreports"];
+const CONSULTANT_PANELS = ["home","bookings","composer","subscribers","tasks","meetings","ideas","notify","reports","inreports","monthly"];
 /* أشواق — customer service: the diary like نورة, the client list, and the
    team's shared board. No leads, no vouchers tab, no events, no targets — and
    no money anywhere, which the server enforces by never sending it. */
-const SERVICE_PANELS = ["home","sales","addsale","salesteam","clients","bookings","tasks","meetings","ideas","notify","inreports"];
+const SERVICE_PANELS = ["home","sales","addsale","salesteam","clients","bookings","tasks","meetings","ideas","notify","inreports","monthly"];
 /* عبدالرحمن — the reach sales has, minus the diary and every price */
 const MARKETING_PANELS = ["home","clients","events","subscribers","courses","composer","feedback","bookrate","tasks","meetings","ideas","notify","inreports","monthly"];
 const gated = (k) => { const el=panelEl(k); return !!el && !el.hidden; };   // the server hid it for this role
@@ -6526,7 +6526,7 @@ const PANELS = [
     count:()=>((RD&&RD.rows)||[]).filter(r=>r.mine&&(r.status==="missing"||r.status==="rejected")).length },
   { id:"inreports",   group:"daily",   icon:"📊", family:"rep", allowed:()=>true, load:()=>{ loadInReports(); },
     count:()=>((IR&&IR.due)||[]).filter(x=>x.mine&&!x.done).length },
-  { id:"monthly",     group:"daily",   icon:"📈", family:"rep", allowed:()=>!!(DATA&&(DATA.role==="all"||DATA.role==="marketing")), load:()=>{ if(!MR) loadMonthly(); } },
+  { id:"monthly",     group:"daily",   icon:"📈", family:"rep", allowed:()=>true, load:()=>{ if(!MR) loadMonthly(); } },
 ];
 let ST=null, FU=null, BS=null, RF=null;
 let IR=null, IRF="all", IROPEN=null;
