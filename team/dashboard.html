@@ -596,6 +596,18 @@
   .pftab td{padding:11px 12px;border-top:1px solid var(--line);vertical-align:middle}
   .pftab .num{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
   .pfrule{font-size:12px;color:var(--muted)}
+  /* التقارير الشهرية: one bar per month, the value written on it */
+  .mrchart{display:grid;grid-template-columns:repeat(12,minmax(44px,1fr));gap:2px;align-items:end;height:210px;min-width:600px;padding-top:22px}
+  .mrcol{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px;position:relative;cursor:default}
+  .mrbar{width:62%;max-width:34px;border-radius:4px 4px 0 0;background:var(--mrc,#2F1749);min-height:2px}
+  .mrcol.now .mrbar{opacity:.55}
+  .mrval{font-size:11.5px;color:var(--ink);font-weight:600;white-space:nowrap}
+  .mrlab{font-size:11px;color:var(--muted);white-space:nowrap}
+  .mrcol:hover .mrbar,.mrcol:focus-visible .mrbar{filter:brightness(1.25)}
+  .mrtip{display:none;position:absolute;bottom:calc(100% - 14px);inset-inline-start:50%;transform:translateX(50%);background:#1F1033;color:#fff;font-size:12px;line-height:1.7;padding:7px 11px;border-radius:9px;white-space:nowrap;z-index:5;pointer-events:none}
+  .mrcol:hover .mrtip,.mrcol:focus-visible .mrtip{display:block}
+  .mrrow{cursor:pointer}
+  .mrmore td{background:#FAF8FC;font-size:12.5px;line-height:1.9}
   .pfwarn td{background:#FDECEC}
   /* a booking whose session has not happened yet: the money on it is held,
      so the row is tinted rather than the reader having to remember which is
@@ -1088,6 +1100,7 @@
     <button data-tab="myclinic" data-child="cl" hidden>العملاء</button>
     <button data-tab="reports" data-child="rep">التقارير</button>
     <button data-tab="inreports" data-child="rep" hidden>التقارير</button>
+    <button data-tab="monthly" data-child="rep" hidden>التقارير</button>
     <div class="navgrp" data-grp="sales">المبيعات</div>
     <button data-tab="sales" data-child="sell">المبيعات</button>
     <button data-tab="addsale" data-child="sell" hidden>المبيعات</button>
@@ -1575,6 +1588,13 @@
     </div>
     <div class="flt" id="irFlt"></div>
     <div id="irList"><div class="muted" style="padding:10px">جاري التحميل…</div></div>
+  </div>
+
+  <!-- ===== التقارير الشهرية (24 Dec 2026) — the net number of quiz takers and the sales, month by month ===== -->
+  <div class="sec" id="monthlySec" data-panel="monthly">
+    <h2><span></span> التقارير الشهرية</h2>
+    <div class="subtabs" data-fam="rep"></div>
+    <div id="mrBody"><div class="muted" style="padding:10px">جاري التحميل…</div></div>
   </div>
 
   <div class="sec" id="composerSec" data-panel="composer">
@@ -6457,7 +6477,7 @@ const CONSULTANT_PANELS = ["home","bookings","composer","subscribers","tasks","m
    no money anywhere, which the server enforces by never sending it. */
 const SERVICE_PANELS = ["home","sales","addsale","salesteam","clients","bookings","tasks","meetings","ideas","notify","inreports"];
 /* عبدالرحمن — the reach sales has, minus the diary and every price */
-const MARKETING_PANELS = ["home","clients","events","subscribers","courses","composer","feedback","bookrate","tasks","meetings","ideas","notify","inreports"];
+const MARKETING_PANELS = ["home","clients","events","subscribers","courses","composer","feedback","bookrate","tasks","meetings","ideas","notify","inreports","monthly"];
 const gated = (k) => { const el=panelEl(k); return !!el && !el.hidden; };   // the server hid it for this role
 const PANELS = [
   { id:"home",        group:"",       icon:"🏠", allowed:()=>true },
@@ -6504,11 +6524,13 @@ const PANELS = [
     count:()=>((RD&&RD.rows)||[]).filter(r=>r.mine&&(r.status==="missing"||r.status==="rejected")).length },
   { id:"inreports",   group:"daily",   icon:"📊", family:"rep", allowed:()=>true, load:()=>{ loadInReports(); },
     count:()=>((IR&&IR.due)||[]).filter(x=>x.mine&&!x.done).length },
+  { id:"monthly",     group:"daily",   icon:"📈", family:"rep", allowed:()=>!!(DATA&&(DATA.role==="all"||DATA.role==="marketing")), load:()=>{ if(!MR) loadMonthly(); } },
 ];
 let ST=null, FU=null, BS=null, RF=null;
 let IR=null, IRF="all", IROPEN=null;
+let MR=null, MROPEN="";
 const FAMILY_LABEL = { events:"معلومات اللقاء", live:"البث المباشر", profit:"أرباحي", books:"حسابات الشركة", teamcons:"أرباح المستشارين",
-  clients:"كل العملاء", myclinic:"حسابات عيادتي", reports:"تقارير الجلسات", inreports:"التقارير الداخلية",
+  clients:"كل العملاء", myclinic:"حسابات عيادتي", reports:"تقارير الجلسات", inreports:"التقارير الداخلية", monthly:"التقارير الشهرية",
   sales:"المبيعات", addsale:"＋ سجّل عملية بيع", composer:"رسالة جديدة", subscribers:"المشتركين بالنشرة",
   feedback:"الاستبيانات", bookrate:"تقييم الكتيّبات", quiz:"نتائج الاختبارات" };
 const PANEL_ORDER = PANELS.map(p=>p.id);
@@ -6596,7 +6618,7 @@ const NAV_ICON = {
   careers:'<rect x="2.5" y="7" width="19" height="13" rx="2.5"/><path d="M8.5 7V5.5A2 2 0 0 1 10.5 3.5h3a2 2 0 0 1 2 2V7M2.5 12.5h19"/>',
   notify:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
 };
-["myclinic"].forEach(k=>NAV_ICON[k]=NAV_ICON.clients); ["inreports"].forEach(k=>NAV_ICON[k]=NAV_ICON.reports);
+["myclinic"].forEach(k=>NAV_ICON[k]=NAV_ICON.clients); ["inreports","monthly"].forEach(k=>NAV_ICON[k]=NAV_ICON.reports);
 ["addsale"].forEach(k=>NAV_ICON[k]=NAV_ICON.sales); ["live"].forEach(k=>NAV_ICON[k]=NAV_ICON.events);
 ["subscribers"].forEach(k=>NAV_ICON[k]=NAV_ICON.composer); ["bookrate","quiz"].forEach(k=>NAV_ICON[k]=NAV_ICON.feedback);
 ["books"].forEach(k=>NAV_ICON[k]=NAV_ICON.profit);
@@ -10345,6 +10367,52 @@ $("#cmpSend") && $("#cmpSend").addEventListener("click", async ()=>{
   }
   finally{ $("#cmpSend").disabled=false; }
 });
+
+/* ================= التقارير الشهرية (24 Dec 2026) =================
+   Some people take a quiz more than once, so each month shows the net: how
+   many different people. Beside it, what was sold each month. */
+const getMonthlyReport=httpsCallable(getFunctions(app,CONFIG.functionsRegion),"getMonthlyReport");
+async function loadMonthly(){
+  const box=$("#mrBody"); if(!box) return;
+  box.innerHTML='<div class="muted" style="padding:10px">لحظة…</div>';
+  try{ MR=(await getMonthlyReport({})).data||null; renderMonthly(); }
+  catch(e){ box.innerHTML=`<div class="pfrule" style="padding:10px">${esc((e&&e.message)||"تعذّر التحميل")}</div>`; }
+}
+function renderMonthly(){
+  const box=$("#mrBody"), R=MR; if(!box||!R) return;
+  const AM=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  const mLbl=m=>AM[Number(m.slice(5,7))-1]+" "+m.slice(0,4), mShort=m=>AM[Number(m.slice(5,7))-1]+" "+m.slice(2,4);
+  const KIND={consult:"استشارات",course:"ورش ولقاءات مدفوعة",gift:"هدايا",product:"كتيبات وأدوات رقمية"};
+  const months=R.months||[], last=months.length-1;
+  const chart=(title,note,color,val,tip,unit)=>{
+    const max=Math.max(1,...months.map(val));
+    return `<div class="pfcard" style="margin-bottom:14px"><h4 style="margin:0 0 2px">${title}</h4><div class="pfrule" style="margin-bottom:6px">${note}</div>
+      <div style="overflow-x:auto"><div class="mrchart" style="--mrc:${color}" role="img" aria-label="${esc(title)}">`+
+      months.map((m,i)=>{ const v=val(m); return `<div class="mrcol${i===last?" now":""}" tabindex="0">
+        <span class="mrtip"><b>${esc(mLbl(m.month))}</b>${i===last?" (للحين)":""}<br>${tip(m)}</span>
+        <span class="mrval">${v?fmt(v):"—"}</span><span class="mrbar" style="height:${Math.round(v/max*150)}px"></span><span class="mrlab">${esc(mShort(m.month))}</span></div>`; }).join("")+
+      `</div></div><div class="pfrule" style="margin-top:8px">${unit} · آخر عمود هو الشهر الحالي وما خلص</div></div>`;
+  };
+  const sales = R.money
+    ? chart("مبيعات كل شهر","من الطلبات المدفوعة بالنظام","#2F1749",m=>Math.round(m.sales.amount||0),m=>`${fmt(m.sales.amount||0)} د.ك · ${fmt(m.sales.count)} عملية`,"المبلغ بالدينار الكويتي")
+    : chart("مبيعات كل شهر","عدد عمليات البيع المدفوعة بالنظام","#2F1749",m=>m.sales.count,m=>`${fmt(m.sales.count)} عملية بيع`,"عدد العمليات");
+  const quiz = chart("الصافي اللي سووا الاختبارات كل شهر","كل شخص ينحسب مرة وحدة بالشهر، حتى لو سوى الاختبار أكثر من مرة","#2F8789",m=>m.quiz.people,
+    m=>`${fmt(m.quiz.people)} شخص · ${fmt(m.quiz.done)} مرة · ${fmt(m.quiz.fresh)} جدد`,"عدد الأشخاص");
+  const rows=months.slice().reverse().map((m,i)=>{
+    const open=MROPEN===m.month, q=m.quiz, sl=m.sales;
+    const more = open ? `<tr class="mrmore"><td colspan="${R.money?7:6}">
+        <b>الاختبارات:</b> ${q.by.length?q.by.map(b=>`${esc(b.quiz)}: <b>${fmt(b.people)}</b> شخص (${fmt(b.done)} مرة)`).join(" · "):"ما في"}<br>
+        <b>المبيعات:</b> ${sl.kinds.length?sl.kinds.map(k=>`${KIND[k.kind]||k.kind}: <b>${fmt(k.count)}</b>${R.money?` (${fmt(k.amount||0)} د.ك)`:""}`).join(" · "):"ما في"}</td></tr>` : "";
+    return `<tr class="mrrow" data-mr="${m.month}"${i===0?' style="background:#FFF6E3"':""}><td style="white-space:nowrap"><b>${esc(mLbl(m.month))}</b>${i===0?' <span class="pfrule">(الحالي)</span>':""}</td>
+      <td class="pf-n">${fmt(q.done)}</td><td class="pf-n"><b>${fmt(q.people)}</b></td><td class="pf-n">${fmt(q.repeats)}</td><td class="pf-n">${fmt(q.fresh)}</td>
+      <td class="pf-n">${fmt(sl.count)}</td>${R.money?`<td class="pf-n"><b>${fmt(sl.amount||0)}</b></td>`:""}</tr>${more}`; }).join("");
+  box.innerHTML = sales + quiz +
+    `<div class="pfcard" style="overflow-x:auto"><h4 style="margin:0 0 10px">الجدول الشهري</h4>
+      <table class="pftab" style="min-width:620px"><thead><tr><th>الشهر</th><th>مرات الاختبار</th><th>الأشخاص (الصافي)</th><th>تكرار</th><th>أشخاص جدد</th><th>عمليات البيع</th>${R.money?"<th>المبيعات (د.ك)</th>":""}</tr></thead>
+      <tbody>${rows}</tbody></table>
+      <div class="pfrule" style="margin-top:10px">اضغط أي شهر تشوف تفصيله. الشخص = إيميل واحد (أو رقم واحد إذا ما في إيميل). «تكرار» = مرات زايدة من نفس الأشخاص بنفس الشهر. «جدد» = أول مرة يسوون أي اختبار. المبيعات من الطلبات المدفوعة بالنظام، وما تشمل البنود اللي تنضاف يدوي بحسابات الشركة.</div></div>`;
+}
+document.addEventListener("click",(ev)=>{ const r=ev.target.closest&&ev.target.closest("tr[data-mr]"); if(!r) return; MROPEN = MROPEN===r.dataset.mr ? "" : r.dataset.mr; renderMonthly(); });
 
 /* ================= التقارير الداخلية (5 Nov 2026) ================= */
 const listInternalReports=httpsCallable(getFunctions(app,CONFIG.functionsRegion),"listInternalReports");
