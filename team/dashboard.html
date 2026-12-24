@@ -596,15 +596,17 @@
   .pftab td{padding:11px 12px;border-top:1px solid var(--line);vertical-align:middle}
   .pftab .num{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
   .pfrule{font-size:12px;color:var(--muted)}
-  /* التقارير الشهرية: one bar per month, the value written on it */
-  .mrchart{display:grid;grid-template-columns:repeat(12,minmax(44px,1fr));gap:2px;align-items:end;height:210px;min-width:600px;padding-top:22px}
-  .mrcol{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px;position:relative;cursor:default}
-  .mrbar{width:62%;max-width:34px;border-radius:4px 4px 0 0;background:var(--mrc,#2F1749);min-height:2px}
-  .mrcol.now .mrbar{opacity:.55}
-  .mrval{font-size:11.5px;color:var(--ink);font-weight:600;white-space:nowrap}
-  .mrlab{font-size:11px;color:var(--muted);white-space:nowrap}
-  .mrcol:hover .mrbar,.mrcol:focus-visible .mrbar{filter:brightness(1.25)}
-  .mrtip{display:none;position:absolute;bottom:calc(100% - 14px);inset-inline-start:50%;transform:translateX(50%);background:#1F1033;color:#fff;font-size:12px;line-height:1.7;padding:7px 11px;border-radius:9px;white-space:nowrap;z-index:5;pointer-events:none}
+  /* التقارير الشهرية: the months as one rising and falling line with the ground under it filled */
+  .mrchart{position:relative;height:214px;min-width:600px;padding-top:26px}
+  .mrchart svg{position:absolute;inset:26px 0 26px 0;width:100%;height:162px;display:block;overflow:visible}
+  .mrcols{position:absolute;inset:26px 0 0 0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
+  .mrcol{position:relative;cursor:default;outline:0}
+  .mrdot{position:absolute;inset-inline-start:50%;width:9px;height:9px;margin:0 -4.5px -4.5px;border-radius:50%;background:var(--mrc,#2F1749);border:2px solid #fff;box-sizing:content-box}
+  .mrval{position:absolute;inset-inline-start:50%;transform:translateX(50%);font-size:11.5px;color:var(--ink);font-weight:600;white-space:nowrap}
+  .mrlab{position:absolute;bottom:0;inset-inline:0;text-align:center;font-size:11px;color:var(--muted);white-space:nowrap}
+  .mrcol:hover .mrdot,.mrcol:focus-visible .mrdot{width:13px;height:13px;margin:0 -6.5px -6.5px}
+  .mrcol:hover::before,.mrcol:focus-visible::before{content:"";position:absolute;inset:0 50% 26px auto;border-inline-start:1px dashed var(--line);inset-inline-start:50%}
+  .mrtip{display:none;position:absolute;top:-22px;inset-inline-start:50%;transform:translateX(50%);background:#1F1033;color:#fff;font-size:12px;line-height:1.7;padding:7px 11px;border-radius:9px;white-space:nowrap;z-index:5;pointer-events:none}
   .mrcol:hover .mrtip,.mrcol:focus-visible .mrtip{display:block}
   .mrrow{cursor:pointer}
   .mrmore td{background:#FAF8FC;font-size:12.5px;line-height:1.9}
@@ -10384,33 +10386,47 @@ function renderMonthly(){
   const mLbl=m=>AM[Number(m.slice(5,7))-1]+" "+m.slice(0,4), mShort=m=>AM[Number(m.slice(5,7))-1]+" "+m.slice(2,4);
   const KIND={consult:"استشارات",course:"ورش ولقاءات مدفوعة",gift:"هدايا",product:"كتيبات وأدوات رقمية"};
   const months=R.months||[], last=months.length-1;
+  let MRN=0;
   const chart=(title,note,color,val,tip,unit)=>{
-    const max=Math.max(1,...months.map(val));
+    const H=162, TOP=14, n=months.length, vals=months.map(val), max=Math.max(1,...vals);
+    const yOf=v=>H-Math.round(v/max*(H-TOP));
+    /* the page reads right to left, so the oldest month sits on the right */
+    const pts=vals.map((v,i)=>({x:(n-1-i+0.5)*100, y:yOf(v)})).sort((a,b)=>a.x-b.x);
+    /* a smooth line through the months that never dips below the ground or overshoots a peak */
+    let d=`M${pts[0].x},${pts[0].y}`;
+    for(let i=1;i<pts.length;i++){ const a=pts[i-1], b=pts[i], mx=(a.x+b.x)/2; d+=` C${mx},${a.y} ${mx},${b.y} ${b.x},${b.y}`; }
+    const id="mrg"+(++MRN);
     return `<div class="pfcard" style="margin-bottom:14px"><h4 style="margin:0 0 2px">${title}</h4><div class="pfrule" style="margin-bottom:6px">${note}</div>
-      <div style="overflow-x:auto"><div class="mrchart" style="--mrc:${color}" role="img" aria-label="${esc(title)}">`+
-      months.map((m,i)=>{ const v=val(m); return `<div class="mrcol${i===last?" now":""}" tabindex="0">
+      <div style="overflow-x:auto"><div class="mrchart" style="--mrc:${color}" role="img" aria-label="${esc(title)}">
+        <svg viewBox="0 0 ${n*100} ${H}" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".42"/><stop offset="1" stop-color="${color}" stop-opacity=".04"/></linearGradient></defs>
+          <path d="${d} L${pts[pts.length-1].x},${H} L${pts[0].x},${H} Z" fill="url(#${id})"/>
+          <path d="${d}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>
+        <div class="mrcols">`+
+      months.map((m,i)=>{ const v=vals[i], y=yOf(v); return `<div class="mrcol" tabindex="0">
         <span class="mrtip"><b>${esc(mLbl(m.month))}</b>${i===last?" (للحين)":""}<br>${tip(m)}</span>
-        <span class="mrval">${v?fmt(v):"—"}</span><span class="mrbar" style="height:${Math.round(v/max*150)}px"></span><span class="mrlab">${esc(mShort(m.month))}</span></div>`; }).join("")+
-      `</div></div><div class="pfrule" style="margin-top:8px">${unit} · آخر عمود هو الشهر الحالي وما خلص</div></div>`;
+        <span class="mrval" style="top:${y-22}px">${v?fmt(v):"—"}</span><span class="mrdot" style="top:${y}px;transform:translateY(-50%)"></span><span class="mrlab">${esc(mShort(m.month))}</span></div>`; }).join("")+
+      `</div></div></div><div class="pfrule" style="margin-top:8px">${unit} · آخر شهر هو الحالي وما خلص</div></div>`;
   };
   const sales = R.money
     ? chart("مبيعات كل شهر","من الطلبات المدفوعة بالنظام","#2F1749",m=>Math.round(m.sales.amount||0),m=>`${fmt(m.sales.amount||0)} د.ك · ${fmt(m.sales.count)} عملية`,"المبلغ بالدينار الكويتي")
     : chart("مبيعات كل شهر","عدد عمليات البيع المدفوعة بالنظام","#2F1749",m=>m.sales.count,m=>`${fmt(m.sales.count)} عملية بيع`,"عدد العمليات");
-  const quiz = chart("الصافي اللي سووا الاختبارات كل شهر","كل شخص ينحسب مرة وحدة بالشهر، حتى لو سوى الاختبار أكثر من مرة","#2F8789",m=>m.quiz.people,
-    m=>`${fmt(m.quiz.people)} شخص · ${fmt(m.quiz.done)} مرة · ${fmt(m.quiz.fresh)} جدد`,"عدد الأشخاص");
+  const quiz = chart("اللي سووا الاختبارات كل شهر","كل شخص ينحسب مرة وحدة، حتى لو سوى الاختبار أكثر من مرة · خلال السنة كلها: "+fmt(R.quizPeople||0)+" شخص","#2F8789",m=>m.quiz.people,
+    m=>`${fmt(m.quiz.people)} شخص · ${fmt(m.quiz.fresh)} منهم جدد`,"عدد الأشخاص، بدون تكرار");
   const rows=months.slice().reverse().map((m,i)=>{
     const open=MROPEN===m.month, q=m.quiz, sl=m.sales;
-    const more = open ? `<tr class="mrmore"><td colspan="${R.money?7:6}">
-        <b>الاختبارات:</b> ${q.by.length?q.by.map(b=>`${esc(b.quiz)}: <b>${fmt(b.people)}</b> شخص (${fmt(b.done)} مرة)`).join(" · "):"ما في"}<br>
+    const more = open ? `<tr class="mrmore"><td colspan="${R.money?5:4}">
+        <b>الاختبارات:</b> ${q.by.length?q.by.map(b=>`${esc(b.quiz)}: <b>${fmt(b.people)}</b> شخص`).join(" · "):"ما في"}<br>
         <b>المبيعات:</b> ${sl.kinds.length?sl.kinds.map(k=>`${KIND[k.kind]||k.kind}: <b>${fmt(k.count)}</b>${R.money?` (${fmt(k.amount||0)} د.ك)`:""}`).join(" · "):"ما في"}</td></tr>` : "";
     return `<tr class="mrrow" data-mr="${m.month}"${i===0?' style="background:#FFF6E3"':""}><td style="white-space:nowrap"><b>${esc(mLbl(m.month))}</b>${i===0?' <span class="pfrule">(الحالي)</span>':""}</td>
-      <td class="pf-n">${fmt(q.done)}</td><td class="pf-n"><b>${fmt(q.people)}</b></td><td class="pf-n">${fmt(q.repeats)}</td><td class="pf-n">${fmt(q.fresh)}</td>
+      <td class="pf-n"><b>${fmt(q.people)}</b></td><td class="pf-n">${fmt(q.fresh)}</td>
       <td class="pf-n">${fmt(sl.count)}</td>${R.money?`<td class="pf-n"><b>${fmt(sl.amount||0)}</b></td>`:""}</tr>${more}`; }).join("");
   box.innerHTML = sales + quiz +
     `<div class="pfcard" style="overflow-x:auto"><h4 style="margin:0 0 10px">الجدول الشهري</h4>
-      <table class="pftab" style="min-width:620px"><thead><tr><th>الشهر</th><th>مرات الاختبار</th><th>الأشخاص (الصافي)</th><th>تكرار</th><th>أشخاص جدد</th><th>عمليات البيع</th>${R.money?"<th>المبيعات (د.ك)</th>":""}</tr></thead>
+      <table class="pftab" style="min-width:480px"><thead><tr><th>الشهر</th><th>سووا الاختبار (أشخاص)</th><th>منهم جدد</th><th>عمليات البيع</th>${R.money?"<th>المبيعات (د.ك)</th>":""}</tr></thead>
       <tbody>${rows}</tbody></table>
-      <div class="pfrule" style="margin-top:10px">اضغط أي شهر تشوف تفصيله. الشخص = إيميل واحد (أو رقم واحد إذا ما في إيميل). «تكرار» = مرات زايدة من نفس الأشخاص بنفس الشهر. «جدد» = أول مرة يسوون أي اختبار. المبيعات من الطلبات المدفوعة بالنظام، وما تشمل البنود اللي تنضاف يدوي بحسابات الشركة.</div></div>`;
+      <div class="pfrule" style="margin-top:10px">اضغط أي شهر تشوف تفصيله. الاسم ما يتكرر: الشخص = إيميل واحد (أو رقم واحد إذا ما في إيميل)، واللي سوى الاختبار أكثر من مرة ينحسب مرة وحدة. «جدد» = أول مرة يسوون أي اختبار. المبيعات من الطلبات المدفوعة بالنظام، وما تشمل البنود اللي تنضاف يدوي بحسابات الشركة.</div></div>`;
 }
 document.addEventListener("click",(ev)=>{ const r=ev.target.closest&&ev.target.closest("tr[data-mr]"); if(!r) return; MROPEN = MROPEN===r.dataset.mr ? "" : r.dataset.mr; renderMonthly(); });
 
