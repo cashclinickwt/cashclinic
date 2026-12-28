@@ -7487,11 +7487,13 @@ $("#nbCreate") && $("#nbCreate").addEventListener("click", async ()=>{
       paymentMethod: pay
     });
     const d=r.data||{};
+    /* 28 Dec 2026: the server says when it took the paid consultation off the price (the 14-day upgrade) */
+    const up=d.upgradeNote ? " · "+d.upgradeNote+"." : "";
     if(d.paid){
       $("#nbLink").hidden=true;
-      nbMsg(d.confirmed
+      nbMsg((d.confirmed
         ? `تأكد الحجز ✅ ${d.sessionLabel} مع ${d.consultantName} · وانرسل للعميل إيميل التأكيد.`
-        : `تأكد الحجز ✅ بس ما انرسل الإيميل: ${d.mailError||"خطأ"} .. راسل العميل يدوياً.`,
+        : `تأكد الحجز ✅ بس ما انرسل الإيميل: ${d.mailError||"خطأ"} .. راسل العميل يدوياً.`)+up,
         d.confirmed?"ok":"warn");
     }else{
       const url=location.origin + d.payPath;
@@ -7499,7 +7501,7 @@ $("#nbCreate") && $("#nbCreate").addEventListener("click", async ()=>{
       $("#nbWa").href="https://wa.me/"+phone.replace(/\D/g,"")+"?text="+encodeURIComponent(
         `هلا ${name} 👋\nجهزنا لك حجز «${d.packageName}» — ${d.sessionLabel} مع ${d.consultantName}.\nتقدر تشوف التفاصيل وتأكد الحجز من هني:\n${url}`);
       $("#nbLink").hidden=false;
-      nbMsg("انحجز الموعد للعميل ✅ أرسل له الرابط عشان يدفع ويتأكد الحجز.","ok");
+      nbMsg("انحجز الموعد للعميل ✅ أرسل له الرابط عشان يدفع ويتأكد الحجز."+up,"ok");
     }
     ["#nbName","#nbEmail","#nbPhone","#nbNotes"].forEach(id=>{ $(id).value=""; });
     await refreshSections(["bookings","clients"]); render();
