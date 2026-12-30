@@ -2268,6 +2268,7 @@ const replyTask=httpsCallable(getFunctions(app,CONFIG.functionsRegion),"replyTas
 const getSalesTarget=httpsCallable(getFunctions(app,CONFIG.functionsRegion),"getSalesTarget");
 const markPayout=httpsCallable(getFunctions(app,CONFIG.functionsRegion),"markPayout");
 const saveProfitItem=httpsCallable(getFunctions(app,CONFIG.functionsRegion),"saveProfitItem");
+const setEventHelper=httpsCallable(getFunctions(app,CONFIG.functionsRegion),"setEventHelper");
 const setProfitOverride=httpsCallable(getFunctions(app,CONFIG.functionsRegion),"setProfitOverride");
 /* The browser gives a callable 70 seconds by default and then reports
    deadline-exceeded — even though the function keeps running and the mail
@@ -5336,6 +5337,23 @@ function renderBooks(){
           <td>${canEdit?`<button class="pfbtn" data-delbn="${esc(b.id)}">احذف</button>`:""}</td></tr>`;
       }).join("")+`</tbody></table>`
     : `<div class="muted" style="font-size:13px;padding:10px">ما في مكافآت بهذا الشهر.</div>`;
+  /* 30 Dec 2026 — أشواق is paid per paid event she works: 50 KD out of the
+     company's share. The server lists this month's paid events; whoever
+     keeps the books ticks her on the ones she worked. */
+  const hev=BK.helperEvents||[], hnm=BK.helperName||"", hfee=BK.helperFee||0;
+  if(hnm){
+    $("#bkBonus").insertAdjacentHTML("beforeend",
+      `<div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line,#e5e0ec)">
+        <b style="font-size:13.5px">${esc(hnm)} · ${kwd(hfee)} عن كل فعالية مدفوعة تشتغل فيها</b>
+        <div class="pfrule" style="margin:2px 0 8px">تنخصم من حصة الشركة، وحصص المقدّمين ما تتغير. علّم على الفعالية اللي اشتغلت فيها.</div>`+
+        (hev.length
+          ? hev.map(x=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0">
+              <span>${esc(x.name)} <span class="pfrule">· ${esc(x.on)}</span></span>
+              ${canEdit?`<button class="pfbtn" data-helper="${esc(x.courseId)}" data-on="${x.ticked?"0":"1"}">${x.ticked?"✓ محسوبة لها · شيلها":"احسبها لها"}</button>`
+                       :`<span class="pfrule">${x.ticked?"محسوبة لها":"مو محسوبة"}</span>`}</div>`).join("")
+          : `<div class="muted" style="font-size:13px">ما في فعالية مدفوعة بهذا الشهر.</div>`)+
+      `</div>`);
+  }
 
 
   /* Every rule is editable here, because a percentage that needs a deploy to
@@ -5587,7 +5605,7 @@ $("#bkCosts") && $("#bkCosts").addEventListener("click", async e=>{
      helpfully put it back on the next read. */
   const b=e.target.closest("button[data-delcost]"); if(!b) return;
   const what=b.dataset.what||"varcost";
-  const ask=what==="salary" ? "توقف هذا الراتب؟ ما راح ينحسب بالشهور الجاية."
+  const ask=what==="salary" ? "تشيل هذا الراتب؟ ينشال من كل الشهور، حتى اللي فاتت. إذا تبي توقفه من شهر معين بس، كلّم عبدالله."
           : "تشيل هذا البند من الحساب؟";
   if(!confirm(ask)) return;
   b.disabled=true;
@@ -5669,6 +5687,14 @@ $("#bkBnAdd") && $("#bkBnAdd").addEventListener("click", async ()=>{
 });
 
 $("#bkBonus") && $("#bkBonus").addEventListener("click", async e=>{
+  const hb=e.target.closest("button[data-helper]");
+  if(hb){
+    hb.disabled=true;
+    try{ await setEventHelper({ courseId:hb.dataset.helper, on:hb.dataset.on==="1" });
+         await loadBooks(BKMONTH, true); pfMsg(hb.dataset.on==="1"?"انحسبت لها ✅":"انشالت ✅", true); }
+    catch(err){ hb.disabled=false; pfMsg((err&&err.message)||"تعذّر الحفظ", false); }
+    return;
+  }
   const b=e.target.closest("button[data-delbn]"); if(!b) return;
   if(!confirm("تحذف هذي المكافأة؟")) return;
   try{ await setBonus({ id:b.dataset.delbn, remove:true });
